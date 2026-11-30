@@ -16,7 +16,7 @@ def write_annual_transpiration(
     for year in range(start_year, end_year + 1):
         output_file = output_folder / f"{variable}_{year}.asc"
 
-        data.sel(time=f"{year}-01-01").rio.to_raster(
+        data.sel(year=year).rio.to_raster(
             output_file,
             driver="AAIGrid",
             nodata=-9999,
