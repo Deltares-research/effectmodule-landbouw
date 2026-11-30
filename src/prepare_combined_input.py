@@ -8,17 +8,6 @@ from input_processing.combined import (
 )
 
 
-import xarray as xr
-
-wofost = xr.DataArray(
-    [
-        [10.0, 20.0],
-        [30.0, 40.0],
-    ],
-    dims=("time", "x"),
-    coords={"time": [2014, 2015]},
-)
-
 def main() -> None:
     """Combine WOFOST and FAO yield data into Effectmodule inputs."""
 
