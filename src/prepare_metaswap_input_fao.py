@@ -14,7 +14,7 @@ def write_annual_transpiration(
 ) -> None:
     """Write annual transpiration data to ASCII rasters."""
     for year in range(start_year, end_year + 1):
-        output_file = output_folder / f"{variable}_{year}0101000000.asc"
+        output_file = output_folder / f"{variable}_{year}.asc"
 
         data.sel(time=f"{year}-01-01").rio.to_raster(
             output_file,
