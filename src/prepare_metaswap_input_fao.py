@@ -23,35 +23,30 @@ def write_annual_transpiration(
         )
 
 
-startjaar = 2014
-eindjaar = 2015
+if __name__ == "__main__":
+    startjaar = 2014
+    eindjaar = 2015
 
-# folder_data = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/Metaswap/idfs/")
-# folder_output = Path(
-#     "p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/Metaswap/asciis/"
-# )
+    var = "msw_Tact"
 
-var = "msw_Tact"
+    folder_data = Path(
+        f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/fao/{var}/"
+    )
+    folder_output = Path(
+        f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/{var}/"
+    )
 
-folder_data = Path(
-    f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/fao/{var}/"
-)
-folder_output = Path(
-    f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/{var}/"
-)
+    files = []
 
-files = []
+    for year in range(startjaar, eindjaar + 1):
+        files.extend(sorted(folder_data.glob(f"{var}_{year}????_l1.idf")))
 
-for year in range(startjaar, eindjaar + 1):
-    files.extend(sorted(folder_data.glob(f"{var}_{year}????_l1.idf")))
+    data_annual = aggregate_decade_transpiration(files)
 
-
-data_annual = aggregate_decade_transpiration(files)
-
-write_annual_transpiration(
-    data=data_annual,
-    output_folder=folder_output,
-    variable=var,
-    start_year=startjaar,
-    end_year=eindjaar,
-)
+    write_annual_transpiration(
+        data=data_annual,
+        output_folder=folder_output,
+        variable=var,
+        start_year=startjaar,
+        end_year=eindjaar,
+    )
