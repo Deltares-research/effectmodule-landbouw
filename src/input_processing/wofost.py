@@ -141,7 +141,7 @@ def select_annual_outputs(
     Select annual WOFOST outputs for the relevant crop groups.
 
     Grass uses values from 31 October.
-    Arable crops and maize use values from 31 December.
+    Other crops and maize use values from 31 December.
 
     Parameters
     ----------
