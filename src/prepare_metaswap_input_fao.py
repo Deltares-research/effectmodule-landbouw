@@ -1,3 +1,7 @@
+import os
+
+os.environ["GDAL_PAM_ENABLED"] = "NO"
+
 from pathlib import Path
 
 import xarray as xr
@@ -15,6 +19,7 @@ def write_annual_transpiration(
     """Write annual transpiration data to ASCII rasters."""
     for year in range(start_year, end_year + 1):
         output_file = output_folder / f"{variable}_{year}.asc"
+        print(f"Writing annual transpiration for year {year} to {output_file}")
 
         data.sel(year=year).rio.to_raster(
             output_file,
@@ -25,7 +30,7 @@ def write_annual_transpiration(
 
 if __name__ == "__main__":
     startjaar = 2014
-    eindjaar = 2015
+    eindjaar = 2025
 
     var = "msw_Tact"
 
