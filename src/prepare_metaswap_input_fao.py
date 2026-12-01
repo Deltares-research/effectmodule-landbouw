@@ -7,6 +7,9 @@ from pathlib import Path
 import xarray as xr
 
 from input_processing.metaswap import aggregate_decade_transpiration
+from processing.spatial.regions import (
+    create_region_grid,
+)
 
 
 def write_annual_transpiration(
@@ -41,12 +44,26 @@ if __name__ == "__main__":
         f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/{var}/"
     )
 
+    hoofdregio_path = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/04_model_input/static_inputs/"
+        "regions/ZW_hoofdregios.shp"
+    )
+
     files = []
 
     for year in range(startjaar, eindjaar + 1):
         files.extend(sorted(folder_data.glob(f"{var}_{year}????_l1.idf")))
 
     data_annual = aggregate_decade_transpiration(files)
+
+    region_grid = create_region_grid(
+        region_shapefile=hoofdregio_path, like=data_annual.isel(year=0)
+    )
+
+    region_mask = region_grid.notnull()
+
+    data_annual = data_annual.where(region_mask)
 
     write_annual_transpiration(
         data=data_annual,
