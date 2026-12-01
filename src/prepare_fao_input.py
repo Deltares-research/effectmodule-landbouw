@@ -21,25 +21,25 @@ def main() -> None:
 
     path_lgn = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/LGN/LHM_4.3.3/LGN250.IDF"
+        "Landbouw/Data/01_raw/LHM_4.3.3/spatial/LGN/LGN250.IDF"
     )
 
-    path_data = (
-        r"p:\archivedprojects\11210362-dpzw-basisprognoses" r"\bp-zw-24\postprocessed"
+    path_data = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/"
     )
 
     path_output = Path(
-        "p:/doorontwikkeling-dpzw-effectmodule/" "Landbouw/Data/FAO schades/"
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/fao/"
     )
 
-    folder = Path(path_data) / "REF2028" / "REF2028a"
-
     tpot_files = [
-        folder / f"Tpot_{year}0101000000.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tpot/Tpot_{year}.asc" for year in range(startjaar, eindjaar + 1)
     ]
 
     tact_files = [
-        folder / f"Tact_{year}0101000000.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tact/Tact_{year}.asc" for year in range(startjaar, eindjaar + 1)
     ]
 
     # Load land use

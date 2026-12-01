@@ -232,19 +232,8 @@ def calculate_fao_yields(
     jaren = range(startjaar, eindjaar + 1)
     for j in jaren:
         ## transpiratie voor specifiek jaar berekenen
-        tpot_jaar = (
-            msw_tpot.sel(time=slice(f"{j!s}-01-01", f"{j!s}-12-31")).sum(
-                "time", min_count=1
-            )
-            * -1
-        )
-
-        tact_jaar = (
-            msw_tact.sel(time=slice(f"{j!s}-01-01", f"{j!s}-12-31")).sum(
-                "time", min_count=1
-            )
-            * -1
-        )
+        tpot_jaar = msw_tpot.sel(year=j) * -1
+        tact_jaar = msw_tact.sel(year=j) * -1
 
         # Only calculate FAO yield where Tpot is valid
         valid_annual_tpot = tpot_jaar.notnull() & (tpot_jaar != 0)
@@ -255,16 +244,16 @@ def calculate_fao_yields(
         # Potential yield
         yldpot = (tpot_jaar / tpot_langjarig) * yldpot_langjarig
 
-        yldpot["time"] = datetime.datetime(j, 1, 1)
-
         # Relative yield
         yldrel = 1 - ky_ext * (1 - tact_jaar / tpot_jaar)
 
-        yldrel["time"] = datetime.datetime(j, 1, 1)
-
         # Actual yield
         yldact = yldpot * yldrel
-        yldact["time"] = datetime.datetime(j, 1, 1)
+
+        # Give each 2D annual raster a scalar year coordinate.
+        yldpot = yldpot.assign_coords(year=j)
+        yldrel = yldrel.assign_coords(year=j)
+        yldact = yldact.assign_coords(year=j)
 
         potential_yields.append(yldpot)
         relative_yields.append(yldrel)
@@ -273,9 +262,9 @@ def calculate_fao_yields(
 
     ## Voeg samen tot één data-array
     opbrengst = xr.Dataset()
-    opbrengst["potentieel"] = xr.concat(potential_yields, dim="time").where(fao_mask)
-    opbrengst["actueel"] = xr.concat(actual_yields, dim="time").where(fao_mask)
-    opbrengst["relatief"] = xr.concat(relative_yields, dim="time").where(fao_mask)
+    opbrengst["potentieel"] = xr.concat(potential_yields, dim="year").where(fao_mask)
+    opbrengst["actueel"] = xr.concat(actual_yields, dim="year").where(fao_mask)
+    opbrengst["relatief"] = xr.concat(relative_yields, dim="year").where(fao_mask)
 
     opbrengst = opbrengst.compute()
     return opbrengst
