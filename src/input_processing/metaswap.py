@@ -3,6 +3,8 @@ from pathlib import Path
 import imod
 import xarray as xr
 
+M_TO_MM = 1000.0
+
 
 def aggregate_decade_transpiration(
     files: list[Path],
@@ -33,5 +35,7 @@ def aggregate_decade_transpiration(
         skipna=True,
         min_count=1,
     )
+
+    annual_data = annual_data * M_TO_MM
 
     return annual_data
