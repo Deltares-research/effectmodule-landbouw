@@ -58,7 +58,7 @@ if __name__ == "__main__":
     data_annual = aggregate_decade_transpiration(files)
 
     region_grid = create_region_grid(
-        region_shapefile=hoofdregio_path, like=data_annual.isel(year=0)
+        region_shapefile=hoofdregio_path, like=data_annual.isel(year=0), column=None
     )
 
     region_mask = region_grid.notnull()

@@ -8,6 +8,7 @@ import xarray as xr
 def create_region_grid(
     region_shapefile: str,
     like: xr.DataArray,
+    column: str | None = "Nummer",
 ) -> xr.DataArray:
     """
     Rasterize region polygons to the grid of a reference raster.
@@ -18,20 +19,41 @@ def create_region_grid(
         Path to the region shapefile.
     like : xr.DataArray
         Raster whose grid, extent and resolution will be used.
+    column : str | None, default "Nummer"
+        Attribute column to rasterize.
 
     Returns
     -------
     xr.DataArray
         Rasterized region grid.
     """
+
+    if like.dims != ("y", "x"):
+        raise ValueError(
+            "Reference raster must have exactly dimensions "
+            f"('y', 'x'), but received {like.dims} "
+            f"with shape {like.shape}."
+        )
+    
     regions = gpd.read_file(region_shapefile)
 
-    regions["Nummer"] = regions["Nummer"].astype(float)
+    if column is None:
+        column = "mask"
+        regions[column] = 1.0
+    else:
+        if column not in regions.columns:
+            raise ValueError(
+                f"Column '{column}' not found in "
+                f"{region_shapefile}. "
+                f"Available columns: {list(regions.columns)}"
+            )
 
+        regions[column] = regions[column].astype(float)
+        
     region_grid = imod.prepare.rasterize(
         geodataframe=regions,
         like=like,
-        column="Nummer",
+        column=column,
         fill=np.nan,
     )
 
