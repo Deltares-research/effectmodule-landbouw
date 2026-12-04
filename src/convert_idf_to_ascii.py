@@ -22,8 +22,8 @@ def convert_idf_to_ascii(
 
 def main() -> None:
     input_file = Path(
-        # r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\03_processed\LHM_4.3.3\fao\actuele_opbrengst_2014.idf"
-        r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\Archive\FAO schades\actuele_opbrengst_2014.idf"
+        r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\03_processed\LHM_4.3.3\fao\potentiele_opbrengst_2014.idf"
+        # r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\Archive\FAO schades\potentiele_opbrengst_2014.idf"
     )
 
     output_file = input_file.with_suffix(".asc")
