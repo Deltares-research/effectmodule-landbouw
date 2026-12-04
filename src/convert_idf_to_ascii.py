@@ -1,0 +1,40 @@
+from pathlib import Path
+
+import imod
+
+
+def convert_idf_to_ascii(
+    input_file: Path,
+    output_file: Path,
+) -> None:
+    """Convert an iMOD IDF raster to ESRI ASCII format."""
+
+    # Read IDF
+    data = imod.idf.open(input_file)
+
+    # Write ASCII
+    data.rio.to_raster(
+        output_file,
+        driver="AAIGrid",
+        nodata=-9999,
+    )
+
+
+def main() -> None:
+    input_file = Path(
+        # r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\03_processed\LHM_4.3.3\fao\actuele_opbrengst_2014.idf"
+        r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\Archive\FAO schades\actuele_opbrengst_2014.idf"
+    )
+
+    output_file = input_file.with_suffix(".asc")
+
+    convert_idf_to_ascii(
+        input_file=input_file,
+        output_file=output_file,
+    )
+
+    print(f"Created: {output_file}")
+
+
+if __name__ == "__main__":
+    main()

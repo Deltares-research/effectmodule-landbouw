@@ -17,7 +17,7 @@ def main() -> None:
     start_time = datetime.now()
 
     startjaar = 2014
-    eindjaar = 2015
+    eindjaar = 2025
 
     path_lgn = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
@@ -35,11 +35,11 @@ def main() -> None:
     )
 
     tpot_files = [
-        path_data / f"msw_Tpot/Tpot_{year}.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tpot/msw_Tpot_{year}.asc" for year in range(startjaar, eindjaar + 1)
     ]
 
     tact_files = [
-        path_data / f"msw_Tact/Tact_{year}.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tact/msw_Tact_{year}.asc" for year in range(startjaar, eindjaar + 1)
     ]
 
     # Load land use
@@ -75,23 +75,21 @@ def main() -> None:
     )
 
     # Write outputs
-    imod.idf.save(
-        path_output / "actuele_opbrengst.idf",
-        opbrengst["actueel"],
-        pattern="{name}_{time.year}.idf",
-    )
+    for year in opbrengst.year.values:
+        imod.idf.write(
+            path_output / f"actuele_opbrengst_{year}.idf",
+            opbrengst["actueel"].sel(year=year),
+        )
 
-    imod.idf.save(
-        path_output / "potentiele_opbrengst.idf",
-        opbrengst["potentieel"],
-        pattern="{name}_{time.year}.idf",
-    )
+        imod.idf.write(
+            path_output / f"potentiele_opbrengst_{year}.idf",
+            opbrengst["potentieel"].sel(year=year),
+        )
 
-    imod.idf.save(
-        path_output / "relatieve_opbrengst.idf",
-        opbrengst["relatief"],
-        pattern="{name}_{time.year}.idf",
-    )
+        imod.idf.write(
+            path_output / f"relatieve_opbrengst_{year}.idf",
+            opbrengst["relatief"].sel(year=year),
+        )
 
     print(f"Duration: {datetime.now() - start_time}")
 

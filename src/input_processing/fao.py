@@ -114,11 +114,6 @@ def prepare_reference_tpot(
     xr.DataArray
         Long-term reference potential transpiration per FAO crop class.
     """
-    tpot_max_ref = xr.where(
-        lgn > 0,
-        0,
-        np.nan,
-    )
 
     tpot_ref = xr.concat(
         [imod.rasterio.open(path) for path in tpot_files],
@@ -131,8 +126,31 @@ def prepare_reference_tpot(
         tpot_ref,
     )
 
+    # Maximum Tpot over reference period
     tpot_max = tpot_ref.max(dim="time")
 
+    # Align LGN to Tpot grid
+    lgn_ext = lgn.sel(
+        x=tpot_max.x,
+        y=tpot_max.y,
+    )
+
+    # Validate exact grid alignment
+    assert lgn_ext.x.equals(tpot_max.x)
+    assert lgn_ext.y.equals(tpot_max.y)
+
+    # Diagnostic: identify missing reference Tpot in FAO cells
+    missing_reference = (
+        tpot_ref.isnull().all(dim="time")
+        & lgn_ext.isin(fao_lgn_classes)
+    )
+
+    tpot_max_ref = xr.where(
+        lgn_ext > 0,
+        0,
+        np.nan,
+    )
+    
     tpot_max_ref = xr.where(
         tpot_max_ref < tpot_max,
         tpot_max_ref,
@@ -148,10 +166,10 @@ def prepare_reference_tpot(
     )
 
     for lgn_num in fao_lgn_classes:
-        tpot_num = tpot_langjarig.where(lgn == lgn_num).mean(skipna=True)
+        tpot_num = tpot_langjarig.where(lgn_ext == lgn_num).mean(skipna=True)
 
         tpot_langjarig_crop = xr.where(
-            lgn == lgn_num,
+            lgn_ext == lgn_num,
             tpot_num,
             tpot_langjarig_crop,
         )
@@ -162,19 +180,21 @@ def prepare_reference_tpot(
 def load_transpiration(
     files: list[Path],
 ) -> xr.DataArray:
-    """Load and combine annual transpiration rasters."""
-    data = xr.concat(
-        [imod.rasterio.open(path) for path in files],
-        dim="time",
-    )
+    """Load annual transpiration rasters with integer year coordinates."""
+    annual_rasters = []
 
-    data = xr.where(
-        abs(data) > 1e37,
-        np.nan,
-        data,
-    )
+    for path in files:
+        year = int(path.stem.split("_")[-1])
 
-    return data
+        raster = imod.rasterio.open(path)
+        raster = raster.expand_dims(year=[year])
+
+        annual_rasters.append(raster)
+
+    return xr.concat(
+        annual_rasters,
+        dim="year",
+    )
 
 
 def calculate_fao_yields(
