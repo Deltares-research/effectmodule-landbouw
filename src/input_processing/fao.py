@@ -139,18 +139,12 @@ def prepare_reference_tpot(
     assert lgn_ext.x.equals(tpot_max.x)
     assert lgn_ext.y.equals(tpot_max.y)
 
-    # Diagnostic: identify missing reference Tpot in FAO cells
-    missing_reference = (
-        tpot_ref.isnull().all(dim="time")
-        & lgn_ext.isin(fao_lgn_classes)
-    )
-
     tpot_max_ref = xr.where(
         lgn_ext > 0,
         0,
         np.nan,
     )
-    
+
     tpot_max_ref = xr.where(
         tpot_max_ref < tpot_max,
         tpot_max_ref,
@@ -266,6 +260,9 @@ def calculate_fao_yields(
 
         # Relative yield
         yldrel = 1 - ky_ext * (1 - tact_jaar / tpot_jaar)
+
+        # Prevent negative relative yields
+        yldrel = yldrel.clip(min=0)
 
         # Actual yield
         yldact = yldpot * yldrel
