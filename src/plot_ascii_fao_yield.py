@@ -9,8 +9,8 @@ import xarray as xr
 
 FAO_LGN_CLASSES = [6, 7, 9, 10, 21]
 
-file = r"p:/archivedprojects/11210362-dpzw-basisprognoses/bp-zw-24/postprocessed/REF2028/REF2028a/Tpot_20140101000000.asc"
-# file = r"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/msw_Tpot/msw_Tpot_2014.asc"
+file = r"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/Archive/FAO schades/potentiele_opbrengst_2014_archive.asc"
+# file = r"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/03_processed/LHM_4.3.3/fao/potentiele_opbrengst_2014.asc"
 # Read raster
 data = imod.rasterio.open(file).squeeze()
 
@@ -80,16 +80,18 @@ xmin, ymin, xmax, ymax = (0.0, 300000.0, 281000.0, 625000.0)
 
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-levels = [-800, -700, -600, -500, -400, -300, -200]
+# levels = [0, 100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 700_000]
+levels = [0, 20_000, 40_000, 60_000, 80_000, 100_000]
+# levels = [0, 10_000, 20_000, 30_000, 40_000]
 
 # Generate colors for all intervals, including under/over
-colors = plt.cm.viridis_r(np.linspace(0, 1, len(levels) + 1))
+colors = plt.cm.viridis(np.linspace(0, 1, len(levels)))
 
 # Middle colors represent the six regular intervals
-cmap = ListedColormap(colors[1:-1])
+cmap = ListedColormap(colors[0:-1])
 
 # First and last colors represent values outside the boundaries
-cmap.set_under(colors[0])
+# cmap.set_under(colors[0])
 cmap.set_over(colors[-1])
 # cmap.set_bad("lightgrey")
 
@@ -152,7 +154,7 @@ im = data.plot(
 
 provinces.boundary.plot(ax=ax, lw=0.5, color="black")
 
-ax.set_title("Tpot 2014")
+ax.set_title("Potential Yield 2014")
 
 cbar_ax = fig.add_axes([0.95, 0.2, 0.04, 0.6])  # Left, bottom, width, height.
 cbar = fig.colorbar(
@@ -160,15 +162,15 @@ cbar = fig.colorbar(
     cax=cbar_ax,
     boundaries=levels,
     ticks=levels,
-    extend="both",
+    extend="max",
     orientation="vertical",
 )
-cbar.set_label("Transpiration (mm/year)", fontsize=12)
+cbar.set_label("Potential Yield (kg/ha)", fontsize=12)
 
 
 # plt.show()
 plt.savefig(
-    r"c:/Users/reusen/OneDrive - Stichting Deltares/Documents/effectmodule-landbouw/img/Tpot_2014_old.png",
+    r"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/fao vergelijking/img/potential_yield_2014_old.png",
     bbox_inches="tight",
     dpi=300,
 )
