@@ -17,14 +17,23 @@ def main() -> None:
 
     lgn_path = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/LGN/LHM_4.3.3/LGN250.IDF"
+        "Landbouw/Data/01_raw/LHM_4.3.3/spatial/LGN/LGN250.IDF"
     )
 
-    wofost_folder = Path("p:/path/to/wofost/processed")
+    wofost_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/wofost"
+    )
 
-    fao_folder = Path("p:/path/to/fao/processed")
+    fao_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/fao"
+    )
 
-    output_folder = Path("p:/path/to/combined/processed")
+    output_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/04_model_input/LHM_4.3.3/wofost_fao"
+    )
 
     output_folder.mkdir(
         parents=True,
@@ -41,15 +50,15 @@ def main() -> None:
         # -------------------------
 
         wofost_reference_yield = imod.idf.open(
-            wofost_folder / f"referentieopbrengst_{year}_kgha.idf"
+            wofost_folder / f"referentieopbrengst/referentieopbrengst_{year}_kgha.idf"
         )
 
         wofost_actual_yield = imod.idf.open(
-            wofost_folder / f"actuele_opbrengst_{year}_kgha.idf"
+            wofost_folder / f"actuele_opbrengst/actuele_opbrengst_{year}_kgha.idf"
         )
 
         wofost_drought_damage = imod.idf.open(
-            wofost_folder / f"dam_dry_{year}_kgha.idf"
+            wofost_folder / f"dam_dry/dam_dry_{year}_kgha.idf"
         )
 
         # -------------------------
