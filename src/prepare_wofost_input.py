@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import imod
+import numpy as np
 import xarray as xr
 
 from input_processing.wofost import (
@@ -40,23 +41,24 @@ def main() -> None:
     """Prepare WOFOST yield inputs for the Effectmodule Landbouw."""
 
     startjaar = 2014
-    eindjaar = 2015
+    eindjaar = 2025
 
-    run_dir = Path("")
+    path_data = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/wofost/")
 
-    lgn_path = Path(
+    path_lgn = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/LGN/LHM_4.3.3/LGN250.IDF"
+        "Landbouw/Data/01_raw/LHM_4.3.3/spatial/LGN/LGN250.IDF"
     )
 
-    output_folder = Path(
-        "p:/doorontwikkeling-dpzw-effectmodule/" "Landbouw/Data/WOFOST_LHM_4p3p3/"
+    path_output = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/wofost/"
     )
 
     # load land use
-    lgn = imod.idf.open(lgn_path)
+    lgn = imod.idf.open(path_lgn)
 
-    wofost_data = load_wofost_data(run_dir, startjaar, eindjaar)
+    wofost_data = load_wofost_data(path_data, startjaar, eindjaar)
     annual_outputs = select_annual_outputs(wofost_data)
 
     # Align LGN raster with WOFOST output grid
@@ -68,9 +70,21 @@ def main() -> None:
     ymax = reference_grid.y.max().item()
 
     lgn_ext = lgn.sel(x=slice(xmin, xmax)).sel(y=slice(ymax, ymin))
+    # lgn_ext = lgn.sel(
+    #     x=reference_grid.x,
+    #     y=reference_grid.y,
+    # )
 
-    assert lgn_ext.x.equals(reference_grid.x)
-    assert lgn_ext.y.equals(reference_grid.y)
+
+    np.testing.assert_array_equal(
+        lgn_ext.x.values,
+        reference_grid.x.values,
+    )
+
+    np.testing.assert_array_equal(
+        lgn_ext.y.values,
+        reference_grid.y.values,
+    )
 
     annual_outputs = correct_grass_yield(
         annual_outputs, stubble_yield=GRASS_STUBBLE_KG_HA, damage_terms=DAMAGE_TERMS
@@ -123,13 +137,13 @@ def main() -> None:
 
     ## Referentieopbrengst (kg/ha)
     imod.idf.write(
-        output_folder / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
+        path_output / "referentieopbrengst" / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
         (combined_summed_outputs["reference_yield"]["total"] / number_of_years),
     )
 
     write_annual_idfs(
         data=combined_yearly_outputs["reference_yield"]["total"],
-        output_folder=output_folder,
+        output_folder=path_output / "referentieopbrengst",
         name="referentieopbrengst",
         start_year=startjaar,
         end_year=eindjaar,
@@ -138,13 +152,13 @@ def main() -> None:
 
     ## Actuele opbrengst (kg/ha)
     imod.idf.write(
-        output_folder / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
+        path_output / "actuele_opbrengst" / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
         (combined_summed_outputs["actual_yield"]["total"] / number_of_years),
     )
 
     write_annual_idfs(
         data=combined_yearly_outputs["actual_yield"]["total"],
-        output_folder=output_folder,
+        output_folder=path_output / "actuele_opbrengst",
         name="actuele_opbrengst",
         start_year=startjaar,
         end_year=eindjaar,
@@ -154,7 +168,7 @@ def main() -> None:
     ## Schades (kg/ha)
     for damage_term in EXTENDED_DAMAGE_TERMS:
         imod.idf.write(
-            output_folder / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
+            path_output / damage_term / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
             (
                 combined_summed_outputs["damage_kg_ha"][damage_term]["total"]
                 / number_of_years
@@ -163,7 +177,7 @@ def main() -> None:
 
         write_annual_idfs(
             data=combined_yearly_outputs["damage_kg_ha"][damage_term]["total"],
-            output_folder=output_folder,
+            output_folder=path_output / damage_term,
             name=damage_term,
             start_year=startjaar,
             end_year=eindjaar,
@@ -173,13 +187,13 @@ def main() -> None:
     ## Schadepercentages
     for damage_term in EXTENDED_DAMAGE_TERMS:
         imod.idf.write(
-            output_folder / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
+            path_output / damage_term / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
             damage_fractions[damage_term],
         )
 
         write_annual_idfs(
             data=damage_fractions_yearly[damage_term],
-            output_folder=output_folder,
+            output_folder=path_output / damage_term,
             name=damage_term,
             start_year=startjaar,
             end_year=eindjaar,
