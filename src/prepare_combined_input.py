@@ -18,14 +18,23 @@ def main() -> None:
 
     lgn_path = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/LGN/LHM_4.3.3/LGN250.IDF"
+        "Landbouw/Data/01_raw/LHM_4.3.3/spatial/LGN/LGN250.IDF"
     )
 
-    wofost_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/03_processed/LHM_4.3.3/wofost/")
+    wofost_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/wofost"
+    )
 
-    fao_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/03_processed/LHM_4.3.3/fao/")
+    fao_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/03_processed/LHM_4.3.3/fao"
+    )
 
-    output_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/04_model_input/LHM_4.3.3/wofost_fao/")
+    output_folder = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/"
+        "Landbouw/Data/04_model_input/LHM_4.3.3/wofost_fao"
+    )
 
     output_folder.mkdir(
         parents=True,
