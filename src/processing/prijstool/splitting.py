@@ -1,5 +1,42 @@
 import pandas as pd
 
+def combine_duplicate_crops(
+    cropdata: pd.DataFrame,
+) -> pd.DataFrame:
+    """Combine duplicate crop-region-year records using area-weighted means."""
+
+    keys = ["Scenario", "Year", "Crop", "Area"]
+
+    weighted_columns = [
+        "act_opbrengst",
+        "pot_opbrengst",
+        "derv_opbrengst",
+        "ref_med_derv",
+        "arbeidskosten",
+        "energiekosten",
+    ]
+
+    cropdata = cropdata.copy()
+
+    # Convert per-hectare values to area-weighted totals
+    for column in weighted_columns:
+        cropdata[column] = cropdata[column] * cropdata["areaal"]
+
+    # Aggregate totals and agricultural areas
+    cropdata = (
+        cropdata.groupby(keys, as_index=False)[
+            ["areaal", *weighted_columns]
+        ]
+        .sum()
+    )
+
+    # Convert weighted totals back to per-hectare values
+    for column in weighted_columns:
+        cropdata[column] = (
+            cropdata[column] / cropdata["areaal"]
+        )
+
+    return cropdata
 
 def databasesplit(split_area, data, attribute, header):
     #    split_area=split_df
@@ -29,7 +66,7 @@ def databasesplit(split_area, data, attribute, header):
         left_on="lookup",
         right_on="lookup",
     )
-    split_crop = split_crop.dropna(how="any")
+    split_crop = split_crop.dropna(how="any").copy()
 
     # Fraction of areas are multiplied by area
     split_crop[fraction] = split_crop[fraction].multiply(
@@ -101,6 +138,20 @@ def apply_crop_splitting(
     # Convert fruit nurseries (crop 21) to fruit (crop 9)
     cropdata.loc[cropdata["Crop"] == 21, "Crop"] = 9
 
+    # Combine duplicate crop-region-year records
+    cropdata = combine_duplicate_crops(cropdata)
+
+    keys = ["Scenario", "Year", "Crop", "Area"]
+
+    duplicates = cropdata.duplicated(
+        subset=keys,
+        keep=False,
+    )
+
+    print("Duplicate rows after combining:", duplicates.sum())
+
+    assert not duplicates.any()
+
     header = list(cropdata.columns)
     # compare with: header = list(cropdata.columns.values)
 
@@ -134,5 +185,14 @@ def apply_crop_splitting(
         ] = 0
 
     cropdata = cropdata[cropdata["areaal"] != 0]
+
+    keys = ["Scenario", "Year", "Crop", "Area"]
+
+    duplicates = cropdata.duplicated(
+        subset=keys,
+        keep=False,
+    )
+
+    print("Duplicate rows after splitting:", duplicates.sum())
 
     return cropdata

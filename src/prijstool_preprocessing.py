@@ -89,7 +89,7 @@ def main(snakemake) -> None:
     )
 
     # Validate years
-    years = np.unique(potASC_combi.time.dt.year)
+    years = np.unique(potASC_combi.year)
 
     validate_continuous_years(years)
 

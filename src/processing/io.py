@@ -21,8 +21,8 @@ def load_input_data(input_fns):
         "Ylderv_med_combi": imod.rasterio.open(input_fns.Dervactdry_med_combi_fn),
         "potASC_combi": xr.open_dataarray(input_fns.potASC_combi_fn),
         "act_dry_ASC_combi": xr.open_dataarray(input_fns.act_dry_ASC_combi_fn),
-        "landgebruik_ref": imod.rasterio.open(input_fns.landgebruik_ref_fn),
-        "areaalasc_ref": imod.rasterio.open(input_fns.areaalasc_ref_fn),
+        "landgebruik_ref": imod.rasterio.open(input_fns.landgebruik_ref_fn).rename("landgebruik"),
+        "areaalasc_ref": imod.rasterio.open(input_fns.areaalasc_ref_fn).rename("areaal"),
         "landgebruik_sce": xr.open_dataarray(input_fns.landgebruik_fn).rename(
             "landgebruik"
         ),

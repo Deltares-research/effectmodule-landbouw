@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import xarray as xr
 
@@ -44,7 +45,43 @@ def aggregate_by_crop_and_region(
     regio.name = "regio"
     data.name = "data"
 
-    database = xr.merge([data, landgebruik, regio, areagrid], compat="override")
+    # Align spatial inputs to the yield data grid
+    reference_grid = data
+
+    landgebruik = landgebruik.sel(
+        x=reference_grid.x,
+        y=reference_grid.y,
+    )
+
+    regio = regio.sel(
+        x=reference_grid.x,
+        y=reference_grid.y,
+    )
+
+    areagrid = areagrid.sel(
+        x=reference_grid.x,
+        y=reference_grid.y,
+    )
+
+    for name, raster in {
+        "landgebruik": landgebruik,
+        "regio": regio,
+        "areagrid": areagrid,
+    }.items():
+
+        np.testing.assert_array_equal(
+            raster.x.values,
+            data.x.values,
+            err_msg=f"X coordinates differ for {name}",
+        )
+
+        np.testing.assert_array_equal(
+            raster.y.values,
+            data.y.values,
+            err_msg=f"Y coordinates differ for {name}",
+        )
+
+    database = xr.merge([data, landgebruik, regio, areagrid], compat="override") 
     database = database.where(database.landgebruik != -9999)
     # database['year'] = database.data.time.dt.year
 
@@ -125,7 +162,7 @@ def create_cropdata(
     # Load Yield
     # MvdV 191128 added switch perha to muliply with ha per cell or not Tru for yields, Slase for costs
     pot_opbrengst = aggregate_by_crop_and_region(
-        potASC_combi[potASC_combi.time.dt.year.isin(years)],
+        potASC_combi[potASC_combi.year.isin(years)],
         landgebruik_sce,
         regios_ar,
         areaalasc_sce,
@@ -139,7 +176,7 @@ def create_cropdata(
 
     act_opbrengst = (
         aggregate_by_crop_and_region(
-            act_dry_ASC_combi[act_dry_ASC_combi.time.dt.year.isin(years)],
+            act_dry_ASC_combi[act_dry_ASC_combi.year.isin(years)],
             landgebruik_sce,
             regios_ar,
             areaalasc_sce,
@@ -246,15 +283,64 @@ def create_cropdata_xr(
     """
     cropdata = cropdata.copy()
 
+    print(
+        "Before mapping:",
+        cropdata.duplicated(
+            subset=["Crop", "Area", "Year"],
+            keep=False,
+        ).sum(),
+        "duplicate rows",
+    )
+
     crop_name_num = pd.Series(
         elasticity.columns,
         index=elasticity.loc["nummer"],
     )
 
+    # Preserve original crop numbers
     cropdata["Cropnum"] = cropdata["Crop"]
-    cropdata["Crop"] = cropdata["Crop"].map(crop_name_num)
 
+    unmapped = cropdata[
+        ~cropdata["Cropnum"].isin(crop_name_num.index)
+    ]
+
+    print("\n--- UNMAPPED CROPS ---")
+
+    print("Rows excluded:", len(unmapped))
+
+    print("Crop numbers excluded:")
+    print(sorted(unmapped["Cropnum"].unique()))
+
+    print("Agricultural area excluded (ha):")
+    print(
+        unmapped.groupby("Cropnum")["areaal"]
+        .sum()
+    )
+
+    # Keep only crops supported by the Prijstool
+    cropdata = cropdata[
+        cropdata["Cropnum"].isin(crop_name_num.index)
+    ].copy()
+
+    # Map crop numbers to economic crop names
+    cropdata["Crop"] = cropdata["Cropnum"].map(crop_name_num)
+
+    print(
+        "After filtering and mapping:",
+        cropdata.duplicated(
+            subset=["Crop", "Area", "Year"],
+            keep=False,
+        ).sum(),
+        "duplicate rows",
+    )
+
+    # Verify that all remaining crops were mapped
+    assert cropdata["Crop"].notna().all()
+
+    # Create unique crop-region-year index
     cropdata = cropdata.set_index(["Crop", "Area", "Year"])
+
+    assert cropdata.index.is_unique
 
     not_present_regions = crop_prices.regio_nummer[
         ~crop_prices.regio_nummer.isin(cropdata.index.get_level_values("Area").unique())
