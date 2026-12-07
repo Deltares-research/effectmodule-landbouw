@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import imod
+import xarray as xr
 
 from input_processing.combined import (
     combine_drought_only_yields,
@@ -20,11 +21,11 @@ def main() -> None:
         "Landbouw/Data/LGN/LHM_4.3.3/LGN250.IDF"
     )
 
-    wofost_folder = Path("p:/path/to/wofost/processed")
+    wofost_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/03_processed/LHM_4.3.3/wofost/")
 
-    fao_folder = Path("p:/path/to/fao/processed")
+    fao_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/03_processed/LHM_4.3.3/fao/")
 
-    output_folder = Path("p:/path/to/combined/processed")
+    output_folder = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/04_model_input/LHM_4.3.3/wofost_fao/")
 
     output_folder.mkdir(
         parents=True,
@@ -34,22 +35,27 @@ def main() -> None:
     # Load land use
     lgn = imod.idf.open(lgn_path)
 
+    potential_yields = []
+    actual_yields = []
+    drought_yields_period = []
+
     for year in range(start_year, end_year + 1):
 
+        print(f"Working on year {year}")
         # -------------------------
         # Load WOFOST data
         # -------------------------
 
         wofost_reference_yield = imod.idf.open(
-            wofost_folder / f"referentieopbrengst_{year}_kgha.idf"
+            wofost_folder / f"referentieopbrengst/referentieopbrengst_{year}_kgha.idf"
         )
 
         wofost_actual_yield = imod.idf.open(
-            wofost_folder / f"actuele_opbrengst_{year}_kgha.idf"
+            wofost_folder / f"actuele_opbrengst/actuele_opbrengst_{year}_kgha.idf"
         )
 
         wofost_drought_damage = imod.idf.open(
-            wofost_folder / f"dam_dry_{year}_kgha.idf"
+            wofost_folder / f"dam_dry/dam_dry_{year}_kgha.idf"
         )
 
         # -------------------------
@@ -86,6 +92,11 @@ def main() -> None:
             lgn=lgn,
         )
 
+
+        potential_yields.append(total_yields["potential_yield"])
+        actual_yields.append(total_yields["actual_yield"])
+        drought_yields_period.append(drought_yields["actual_yield"])
+
         # -------------------------
         # Write outputs
         # -------------------------
@@ -105,6 +116,51 @@ def main() -> None:
             drought_yields["actual_yield"],
         )
 
+    # -------------------------
+    # Calculate period averages
+    # -------------------------
+
+    potential_mean = xr.concat(
+        potential_yields,
+        dim="year",
+    ).mean(dim="year", skipna=True)
+
+    actual_mean = xr.concat(
+        actual_yields,
+        dim="year",
+    ).mean(dim="year", skipna=True)
+
+    drought_mean = xr.concat(
+        drought_yields_period,
+        dim="year",
+    ).mean(dim="year", skipna=True)
+
+    # -------------------------
+    # Write period averages
+    # -------------------------
+
+    period = f"{start_year}_{end_year}"
+
+    imod.idf.write(
+        output_folder / f"potentiele_opbrengst_{period}_kgha.idf",
+        potential_mean,
+    )
+
+    imod.idf.write(
+        output_folder / f"actuele_opbrengst_{period}_kgha.idf",
+        actual_mean,
+    )
+
+    imod.idf.write(
+        output_folder / f"actuele_opbrengst_droog_{period}_kgha.idf",
+        drought_mean,
+    )
+
+    potential_mean.to_netcdf(output_folder / f"potentiele_opbrengst_{period}_kgha.nc")
+    actual_mean.to_netcdf(output_folder / f"actuele_opbrengst_{period}_kgha.nc")
+    drought_mean.to_netcdf(output_folder / f"actuele_opbrengst_droog_{period}_kgha.nc")
+
+    print(f"Period averages written as NetCDF for {period}")
 
 if __name__ == "__main__":
     main()
