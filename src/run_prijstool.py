@@ -29,8 +29,23 @@ def main(snakemake) -> None:
     prijstool_elasticity = pd.read_csv(snakemake.input.elasticity_fn, index_col=0)
     prijstool_elasticity = prijstool_elasticity.drop("gewashoofd").astype(float)
 
-    crop_prices = pd.read_csv(snakemake.input.crop_prices_fn, index_col=0)
+    crop_prices = pd.read_csv(
+        snakemake.input.crop_prices_fn,
+        skiprows=[0, 2],
+        index_col=0,
+    )
 
+    # Rename the region number column
+    crop_prices = crop_prices.rename(
+        columns={"Unnamed: 2": "regio_nummer"}
+    )
+
+    # Remove explanatory columns
+    crop_prices = crop_prices.drop(
+        columns=["Unnamed: 22", "Prijspeil"],
+        errors="ignore",
+    )
+    
     prijstool = Prijstool(
         prijstool_elasticity,
         crop_prices,

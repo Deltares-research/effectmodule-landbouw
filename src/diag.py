@@ -1,30 +1,25 @@
-from pathlib import Path
-
 import pandas as pd
 
-path = Path(
+df = pd.read_csv(
     "P:/doorontwikkeling-dpzw-effectmodule/"
     "Landbouw/Data/05_model_interim/"
     "REF2017BP18_split_wofost_fao.csv"
 )
 
-df = pd.read_csv(path)
+potatoes = df[df["Crop"].isin([301, 302, 303])]
 
-keys = ["Crop", "Area", "Year"]
-
-duplicate_counts = (
-    df.groupby(keys)
-    .size()
-    .reset_index(name="count")
-    .query("count > 1")
-)
-
-print("\nDuplicate combinations by crop:")
 print(
-    duplicate_counts.groupby("Crop")
-    .agg(
-        combinations=("count", "size"),
-        maximum_occurrences=("count", "max"),
-    )
-    .to_string()
+    potatoes[
+        [
+            "Crop",
+            "Area",
+            "Year",
+            "areaal",
+            "act_opbrengst",
+            "pot_opbrengst",
+        ]
+    ]
+    .sort_values(["Area", "Year", "Crop"])
+    .head(30)
+    .to_string(index=False)
 )
