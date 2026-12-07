@@ -63,8 +63,8 @@ run_prijstool_preprocessing_script = '../src/prijstool_preprocessing.py'
 
 # [run_prijstool]
 # [input]
-run_prijstool_elasticity_fn = inputfolder / 'static_inputs/economics/Prijstool_invoer_elasticity.csv'
-run_prijstool_crop_prices_fn = inputfolder / 'static_inputs/economics/Crop_prices_regions.csv'
+run_prijstool_elasticity_fn = inputfolder / 'static_inputs/economics/Prijstool_invoer_elasticity_2026.csv'
+run_prijstool_crop_prices_fn = inputfolder / 'static_inputs/economics/Crop_prices_regions 2026.csv'
 run_prijstool_cropdata_split_ref_fn = interimfolder / f'{subscenario}_split_wofost_fao.csv'
 # [output]
 run_prijstool_outnam1_fn = interimfolder / f'{subscenario}-resdroogte_wofost_fao.csv'

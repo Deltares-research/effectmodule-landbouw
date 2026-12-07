@@ -45,7 +45,7 @@ def main(snakemake) -> None:
         columns=["Unnamed: 22", "Prijspeil"],
         errors="ignore",
     )
-    
+
     prijstool = Prijstool(
         prijstool_elasticity,
         crop_prices,
@@ -56,6 +56,7 @@ def main(snakemake) -> None:
 
     prijstool.run()
     prijstool.save_output(snakemake.output)
+    
     # %%
 
 
