@@ -108,10 +108,40 @@ def main(snakemake) -> None:
         years=years,
     )
 
+    # cropdata.to_csv("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/05_model_interim/cropdata.csv")
     # Calculate yield loss
     cropdata = calculate_yield_loss(
         cropdata,
         method=snakemake.params.calc,
+    )
+
+    cropdata.to_csv("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/05_model_interim/cropdata_with_derving.csv")
+
+    grassland = cropdata.xs(
+        1.0,
+        level="landgebruik",
+        drop_level=False,
+    )
+
+    regions = grassland[
+        grassland.index.get_level_values("regio").isin([9.0, 12.0])
+    ].copy()
+
+    regions["yield_reduction_pct"] = (
+        100 * regions["derv_opbrengst"]
+        / regions["pot_opbrengst"]
+    )
+
+    print(
+        regions[
+            [
+                "act_opbrengst",
+                "pot_opbrengst",
+                "ref_med_derv",
+                "derv_opbrengst",
+                "yield_reduction_pct",
+            ]
+        ].to_string()
     )
 
     # Finalise crop database

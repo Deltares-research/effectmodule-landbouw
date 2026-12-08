@@ -49,6 +49,18 @@ def calculate_production_and_costs(
 
     droogtederving_kg_sce = areaal_sce * cropdata_sce["derv_opbrengst"] * multredyield
 
+    print("\n--- GRASSLAND PRODUCTION DIAGNOSTIC ---")
+
+    for name, value in {
+        "Area": areaal_sce,
+        "Standard yield": standard_yield_sce,
+        "Yield reduction": cropdata_sce["derv_opbrengst"],
+        "Standard production": standard_opbrengst_kg_sce,
+        "Production loss": droogtederving_kg_sce,
+    }.items():
+        print(f"\n{name}:")
+        print(value.sel(Crop="Grasland"))
+        
     arbeidskosten_sce = areaal_sce * cropdata_sce["arbeidskosten"]
 
     energiekosten_sce = areaal_sce * cropdata_sce["energiekosten"]

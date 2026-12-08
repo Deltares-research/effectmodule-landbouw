@@ -80,7 +80,7 @@ class Prijstool:
         # set the calculation arrays
         k6_sce = get_standard_yield(self.cropdata_split_sce, self.params.calc)
         k6_ref = get_standard_yield(self.cropdata_split_ref, self.params.calc)
-
+        
         # step 1 calculate the production and costs
         (
             areaal_sce,
