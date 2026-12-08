@@ -198,9 +198,9 @@ def main(snakemake) -> None:
         columns=["Unnamed: 22", "Prijspeil"],
         errors="ignore",
     )
-    
+
     prijstool_output_sce = pd.read_csv(
-        snakemake.input.sce_output_fn, index_col=[0, 1, 2], sep=";", decimal=","
+        snakemake.input.sce_output_fn, index_col=[0, 1, 2]
     )
 
     cropdata_split_sce = pd.read_csv(snakemake.input.cropdata_split_sce_fn, index_col=0)

@@ -276,19 +276,19 @@ class Prijstool:
         )
 
     def save_output(self, output_fns):
-        self.comb1_df.to_csv(output_fns.outnam1_fn, sep=";", decimal=",")
+        self.comb1_df.to_csv(output_fns.outnam1_fn)
 
         # per area and year
         twpay_df = aggregate_welfare_by_area_and_year(self.comb1_df)
-        twpay_df.to_csv(output_fns.twpaynam_fn, sep=";", decimal=",")
+        twpay_df.to_csv(output_fns.twpaynam_fn)
 
         # per crop and year
         slpcy_df = aggregate_welfare_by_crop_and_year(self.comb1_df)
-        slpcy_df.to_csv(output_fns.twpcyfil_fn, sep=";", decimal=",")
+        slpcy_df.to_csv(output_fns.twpcyfil_fn)
 
         # per crop and area, average over years
         twpca_df = aggregate_welfare_by_crop_and_area(self.comb1_df)
-        twpca_df.to_csv(output_fns.twpcafil_fn, sep=";", decimal=",")
+        twpca_df.to_csv(output_fns.twpcafil_fn)
 
 
 # %%
