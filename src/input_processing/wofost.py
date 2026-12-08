@@ -116,7 +116,7 @@ def load_wofost_data(run_dir: Path, startjaar: int, eindjaar: int) -> dict:
         wofost_data[variable] = {}
 
         for component in WOFOST_COMPONENTS:
-            folder = run_dir / "metaswap" / f"wof_W{component}_{variable}"
+            folder = run_dir / f"wof_W{component}_{variable}"
 
             files = []
 
@@ -741,3 +741,65 @@ def calculate_damage_fractions(
         )
 
     return damage_fractions
+
+
+def convert_dry_matter_yields(
+    combined_outputs: dict,
+    lgn: xr.DataArray,
+    dry_matter_fractions: dict[int, float],
+) -> dict:
+    """
+    Convert WOFOST yields from dry matter to product mass.
+
+    Only the specified LGN classes are converted.
+
+    Parameters
+    ----------
+    combined_outputs : dict
+        WOFOST reference yield, actual yield and absolute damage
+        rasters, including the combined 'total' outputs.
+    lgn : xr.DataArray
+        LGN land-use raster aligned with the WOFOST output grid.
+    dry_matter_fractions : dict[int, float]
+        Dry-matter fraction for each LGN class.
+
+    Returns
+    -------
+    dict
+        Converted WOFOST outputs, preserving the original structure.
+    """
+    import copy
+
+    converted = copy.deepcopy(combined_outputs)
+
+    # Validate conversion factors
+    for crop, fraction in dry_matter_fractions.items():
+        if not 0 < fraction <= 1:
+            raise ValueError(
+                f"Invalid dry-matter fraction for LGN {crop}: {fraction}"
+            )
+
+    # Construct a spatial conversion-factor raster
+    conversion_factor = xr.ones_like(lgn, dtype=float)
+
+    for crop, fraction in dry_matter_fractions.items():
+        conversion_factor = xr.where(
+            lgn == crop,
+            1.0 / fraction,
+            conversion_factor,
+        )
+
+    # Convert reference and actual yields
+    for variable in ["reference_yield", "actual_yield"]:
+        converted[variable]["total"] = (
+            converted[variable]["total"] * conversion_factor
+        )
+
+    # Convert absolute damage quantities
+    for damage_term in converted["damage_kg_ha"]:
+        converted["damage_kg_ha"][damage_term]["total"] = (
+            converted["damage_kg_ha"][damage_term]["total"]
+            * conversion_factor
+        )
+
+    return converted
