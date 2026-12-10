@@ -3,11 +3,11 @@ import pandas as pd
 def combine_duplicate_crops(
     cropdata: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Combine duplicate crop-region-year records using area-weighted means."""
+    """Combine duplicate crop-region-year records without summing area."""
 
     keys = ["Scenario", "Year", "Crop", "Area"]
 
-    weighted_columns = [
+    value_columns = [
         "act_opbrengst",
         "pot_opbrengst",
         "derv_opbrengst",
@@ -16,25 +16,13 @@ def combine_duplicate_crops(
         "energiekosten",
     ]
 
-    cropdata = cropdata.copy()
-
-    # Convert per-hectare values to area-weighted totals
-    for column in weighted_columns:
-        cropdata[column] = cropdata[column] * cropdata["areaal"]
-
-    # Aggregate totals and agricultural areas
     cropdata = (
-        cropdata.groupby(keys, as_index=False)[
-            ["areaal", *weighted_columns]
-        ]
-        .sum()
+        cropdata.groupby(keys, as_index=False)
+        .agg({
+            "areaal": "first",
+            **{column: "mean" for column in value_columns},
+        })
     )
-
-    # Convert weighted totals back to per-hectare values
-    for column in weighted_columns:
-        cropdata[column] = (
-            cropdata[column] / cropdata["areaal"]
-        )
 
     return cropdata
 

@@ -93,6 +93,15 @@ def main(snakemake) -> None:
 
     validate_continuous_years(years)
 
+    # data["Ylderv_med_combi"].rio.to_raster(r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\grassland_troubleshooting\Ylderv_med_combi.tif")
+
+    # import matplotlib.pyplot as plt
+    # fig, ax = plt.subplots()
+    # regios_ar.plot(ax=ax)
+    # plt.show()
+    # plt.savefig(r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data\grassland_troubleshooting\region.png", bbox_inches='tight', dpi=300)
+    # plt.close()
+
     # Create crop database
     cropdata = create_cropdata(
         potASC_combi=potASC_combi,
@@ -115,7 +124,7 @@ def main(snakemake) -> None:
         method=snakemake.params.calc,
     )
 
-    cropdata.to_csv("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/05_model_interim/cropdata_with_derving.csv")
+    cropdata.to_csv("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/05_model_interim/cropdata_with_derving_2026-12-10_v2.csv")
 
     grassland = cropdata.xs(
         1.0,

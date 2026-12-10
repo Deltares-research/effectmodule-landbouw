@@ -51,6 +51,62 @@ def calculate_production_and_costs(
 
     print("\n--- GRASSLAND PRODUCTION DIAGNOSTIC ---")
 
+    # from pathlib import Path
+
+    # output_file = Path(
+    #     r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data"
+    #     r"\grassland_troubleshooting\droogtederving_kg.csv"
+    # )
+
+    # droogtederving_kg_sce = droogtederving_kg_sce.sel(Crop="Grasland")
+
+    # droogtederving_kg_sce_df = droogtederving_kg_sce.to_dataframe(
+    #     name="droogtederving_kg"
+    # )
+
+    # droogtederving_kg_sce_df.to_csv(output_file)
+
+    # output_file = Path(
+    #     r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data"
+    #     r"\grassland_troubleshooting\droogtederving_kg_bieten.csv"
+    # )
+
+    # bieten = droogtederving_kg_sce.sel(Crop="Bieten")
+
+    # bieten_df = bieten.to_dataframe(
+    #     name="droogtederving_kg"
+    # )
+
+    # bieten_df.to_csv(output_file)
+
+    # output_file = Path(
+    #     r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data"
+    #     r"\grassland_troubleshooting\standardopbrengst_kg_grasland.csv"
+    # )
+
+    # grasland_opbrengst = standard_opbrengst_kg_sce.sel(Crop="Grasland")
+    # # grasland = droogtederving_kg_sce.sel(Crop="Grasland")
+
+    # grasland_df = grasland_opbrengst.to_dataframe(
+    #     name="standard_opbrengst_kg"
+    # )
+
+    # grasland_df.to_csv(output_file)
+
+    # output_file = Path(
+    #     r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data"
+    #     r"\grassland_troubleshooting\self_cropdata_split_kg_ha_grasland.csv"
+    # )
+
+    # # grasland = (droogtederving_kg_sce / areaal_sce).sel(Crop="Grasland")
+    # grasland = cropdata_sce["derv_opbrengst"].sel(Crop="Grasland")
+
+    # grasland_df = grasland.to_dataframe(
+    #     name="droogtederving_kg_ha"
+    # )
+
+    # grasland_df.to_csv(output_file)
+
     for name, value in {
         "Area": areaal_sce,
         "Standard yield": standard_yield_sce,

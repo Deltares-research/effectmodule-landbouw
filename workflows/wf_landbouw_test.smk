@@ -48,8 +48,8 @@ run_prijstool_preprocessing_landgebruik_ref_fn = inputfolder / lhm_version / 'sp
 run_prijstool_preprocessing_areaalasc_ref_fn = inputfolder / lhm_version / 'spatial/uopp/UOPP.asc'
 run_prijstool_preprocessing_potASC_combi_fn = inputfolder / lhm_version / 'wofost_fao/potentiele_opbrengst_2014_2025_kgha.nc'
 run_prijstool_preprocessing_act_dry_ASC_combi_fn = inputfolder / lhm_version / 'wofost_fao/actuele_opbrengst_droog_2014_2025_kgha.nc'
-run_prijstool_preprocessing_arbdASC_fn = inputfolder / 'static_inputs/scenarios' /scenario / 'arbeidskosten_extended.nc'
-run_prijstool_preprocessing_enrgASC_fn = inputfolder / 'static_inputs/scenarios' /scenario / 'energiekosten_extended.nc'
+run_prijstool_preprocessing_arbdASC_fn = inputfolder / 'static_inputs/scenarios' /scenario / 'arbeidskosten_extended_annual.nc'
+run_prijstool_preprocessing_enrgASC_fn = inputfolder / 'static_inputs/scenarios' /scenario / 'energiekosten_extended_annual.nc'
 run_prijstool_preprocessing_landgebruik_fn = inputfolder / lhm_version / 'spatial/lgn/LGN250.asc'
 run_prijstool_preprocessing_areaalasc_fn = inputfolder / lhm_version / 'spatial/uopp/UOPP.asc'
 # [param]

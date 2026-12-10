@@ -11,41 +11,49 @@ from processing.prijstool.model import Prijstool
 # %%
 def get_hypothetical_median_year_data(cropdata: pd.DataFrame) -> pd.DataFrame:
     """
-    Selects the year with the median 'act_opbrengst' for each crop and area combination.
-
-    Parameters
-    ----------
-    cropdata : pd.DataFrame
-        DataFrame containing crop data with columns 'Crop', 'Area', 'Year',
-        'act_opbrengst', and other relevant columns.
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with the median year data for each crop and area combination.
+    Selects the year with the median 'act_opbrengst'
+    for each crop and area combination.
     """
     cropdata = cropdata.copy()
 
-    # Drop the 'Scenario' column as it is not needed for median calculation
+    # Drop Scenario as it is not needed for median calculation
     cropdata = cropdata.drop("Scenario", axis=1)
 
     median_rows = []
-    # Group by 'Crop' and 'Area' to calculate median for each group
+
+    # Group by Crop and Area
     for (crop, area), group in cropdata.groupby(["Crop", "Area"]):
-        # Calculate the median value of 'act_opbrengst' for the group
+
+        # Skip groups without valid actual yields
+        if group["act_opbrengst"].notna().sum() == 0:
+            print(
+                f"Skipping Crop={crop}, Area={area}: "
+                "no valid actual yields"
+            )
+            continue
+
+        # Calculate median actual yield
         median_yield = group["act_opbrengst"].median()
 
-        # Find the year with 'act_opbrengst' value closest to the median
-        median_row_index = (group["act_opbrengst"] - median_yield).abs().idxmin()
+        # Find year closest to median
+        median_row_index = (
+            group["act_opbrengst"] - median_yield
+        ).abs().idxmin()
+
         median_row = group.loc[median_row_index]
 
         median_rows.append(median_row)
 
-    # Concatenate the list of median year data into a DataFrame
+    # Combine selected median-year rows
     medyear_cropdata_df = pd.concat(median_rows, axis=1).T
-    # Drop the 'Year' column and convert data to float
-    medyear_cropdata_df = medyear_cropdata_df.drop("Year", axis=1).astype(float)
-    # Add 'derv_opbrengst' column with value 0 and 'Year' column with value 'med'
+
+    # Preserve original output structure
+    medyear_cropdata_df = (
+        medyear_cropdata_df
+        .drop("Year", axis=1)
+        .astype(float)
+    )
+
     medyear_cropdata_df["derv_opbrengst"] = 0
     medyear_cropdata_df["Year"] = "med"
 

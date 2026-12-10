@@ -26,6 +26,21 @@ def main(snakemake) -> None:
     cropdata_split_ref = pd.read_csv(snakemake.input.cropdata_split_ref_fn, index_col=0)
     cropdata_split_sce = pd.read_csv(snakemake.input.cropdata_split_sce_fn, index_col=0)
 
+    # from pathlib import Path
+
+    # output_file = Path(
+    #     r"p:\doorontwikkeling-dpzw-effectmodule\Landbouw\Data"
+    #     r"\grassland_troubleshooting\droogtederving_dropdata_split_grasland_kg_ha.csv"
+    # )
+
+    # grasland = cropdata_split_sce[cropdata_split_sce["Crop"].isin([1.0, 1001, 1002, 1003, 1004, 1005])]
+
+    # grasland_df = grasland.to_dataframe(
+    #     name="droogtederving_kg"
+    # )
+
+    # grasland_df.to_csv(output_file)
+
     prijstool_elasticity = pd.read_csv(snakemake.input.elasticity_fn, index_col=0)
     prijstool_elasticity = prijstool_elasticity.drop("gewashoofd").astype(float)
 

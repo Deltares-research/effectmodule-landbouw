@@ -89,10 +89,9 @@ def aggregate_by_crop_and_region(
     crop_regio_sum_da = database.groupby(["landgebruik", "regio"]).sum()
 
     # calculate yearlyd data from smaller timesteps
-    if "time" in crop_regio_sum_da.dims:
+    if "year" in crop_regio_sum_da.dims:
         crop_regio_sum_da["yearly_data"] = (
-            crop_regio_sum_da["data"].groupby(crop_regio_sum_da.time.dt.year).sum()
-        )
+            crop_regio_sum_da["data"])
         sum_df = (
             crop_regio_sum_da[["yearly_data", "areaal"]]
             .to_dataframe()
@@ -202,7 +201,7 @@ def create_cropdata(
     # MvdV 191128 added switch perha to muliply with ha per cell or not Tru for yields, Slase for costs
     arbeidskosten = (
         aggregate_by_crop_and_region(
-            arbdASC_sce[arbdASC_sce.time.dt.year.isin(years)],
+            arbdASC_sce[arbdASC_sce.year.isin(years)],
             landgebruik_sce,
             regios_ar,
             areaalasc_sce,
@@ -215,7 +214,7 @@ def create_cropdata(
     # Load Energy costs
     energiekosten = (
         aggregate_by_crop_and_region(
-            enrgASC_sce[enrgASC_sce.time.dt.year.isin(years)],
+            enrgASC_sce[enrgASC_sce.year.isin(years)],
             landgebruik_sce,
             regios_ar,
             areaalasc_sce,
