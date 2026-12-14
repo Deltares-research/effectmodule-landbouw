@@ -115,10 +115,18 @@ def prepare_reference_tpot(
         Long-term reference potential transpiration per FAO crop class.
     """
 
+
+    years = [
+        int(path.stem.split("_")[-1])
+        for path in tpot_files
+    ]
+
     tpot_ref = xr.concat(
         [imod.rasterio.open(path) for path in tpot_files],
-        dim="time",
+        dim=xr.IndexVariable("year", years),
     )
+
+    tpot_ref = tpot_ref.rename("msw_tpot")
 
     tpot_ref = xr.where(
         tpot_ref > 1e37,
@@ -126,33 +134,35 @@ def prepare_reference_tpot(
         tpot_ref,
     )
 
-    # Maximum Tpot over reference period
-    tpot_max = tpot_ref.max(dim="time")
+    # # Maximum Tpot over reference period
+    # tpot_max = tpot_ref.max(dim="time")
+
+    tpot_avg = tpot_ref.mean(dim="year")
 
     # Align LGN to Tpot grid
     lgn_ext = lgn.sel(
-        x=tpot_max.x,
-        y=tpot_max.y,
+        x=tpot_ref.x,
+        y=tpot_ref.y,
     )
 
     # Validate exact grid alignment
-    assert lgn_ext.x.equals(tpot_max.x)
-    assert lgn_ext.y.equals(tpot_max.y)
+    assert lgn_ext.x.equals(tpot_avg.x)
+    assert lgn_ext.y.equals(tpot_avg.y)
 
-    tpot_max_ref = xr.where(
-        lgn_ext > 0,
-        0,
-        np.nan,
-    )
+    # tpot_max_ref = xr.where(
+    #     lgn_ext > 0,
+    #     0,
+    #     np.nan,
+    # )
 
-    tpot_max_ref = xr.where(
-        tpot_max_ref < tpot_max,
-        tpot_max_ref,
-        tpot_max,
-    )
+    # tpot_max_ref = xr.where(
+    #     tpot_max_ref < tpot_avg,
+    #     tpot_max_ref,
+    #     tpot_max,
+    # )
 
     # Convert MetaSWAP flux sign convention to positive Tpot.
-    tpot_langjarig = tpot_max_ref * -1
+    tpot_langjarig = tpot_avg * -1
 
     tpot_langjarig_crop = xr.full_like(
         tpot_langjarig,
