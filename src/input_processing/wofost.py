@@ -248,20 +248,97 @@ def correct_grass_yield(
     # Recalculate total damage percentage.
     annual_outputs["yld_dam"][component][crop_group] = (1 - relative_yield) * 100
 
-    damage_adjustment_factor = (
-        annual_outputs["yld_dam"][component][crop_group] / old_total_damage
+    # New and original total damage
+    new_total_damage = annual_outputs["yld_dam"][component][crop_group]
+
+    # Situations where the original damage is positive
+    valid_scaling = (
+        (old_total_damage > 0)
+        & old_total_damage.notnull()
+        & new_total_damage.notnull()
     )
 
-    # Adjust the individual damage percentages proportionally.
+    # Both total damage values are zero
+    both_zero = (
+        (old_total_damage == 0)
+        & (new_total_damage == 0)
+    )
+
+    # New damage is positive, but original damage was zero
+    unallocated_damage = (
+        (old_total_damage == 0)
+        & (new_total_damage > 0)
+    )
+
+    # Calculate the correction factor only where this is possible
+    damage_adjustment_factor = xr.where(
+        valid_scaling,
+        new_total_damage / old_total_damage.where(old_total_damage != 0),
+        float("nan"),
+    )
+
+    # Correct individual damage components
     for damage_term in damage_terms:
         if damage_term == "dam":
             continue
 
         variable = f"yld_{damage_term}"
 
-        annual_outputs[variable][component][crop_group] = (
-            annual_outputs[variable][component][crop_group] * damage_adjustment_factor
+        old_damage = annual_outputs[variable][component][crop_group]
+
+        corrected_damage = xr.where(
+            valid_scaling,
+            old_damage * damage_adjustment_factor,
+            xr.where(both_zero, 0.0, float("nan")),
         )
+
+        annual_outputs[variable][component][crop_group] = corrected_damage
+
+   # -----------------------------------------
+    # Diagnose grassland damage correction cases
+    # -----------------------------------------
+
+    n_case1 = valid_scaling.sum(
+        dim=("y", "x")
+    ).compute()
+
+    n_case2 = both_zero.sum(
+        dim=("y", "x")
+    ).compute()
+
+    n_case3 = unallocated_damage.sum(
+        dim=("y", "x")
+    ).compute()
+
+    print("\n--- GRASSLAND DAMAGE CORRECTION ---")
+
+    for time in n_case1.time.values:
+
+        case1 = n_case1.sel(time=time).item()
+        case2 = n_case2.sel(time=time).item()
+        case3 = n_case3.sel(time=time).item()
+
+        print(
+            f"{time}: "
+            f"case 1 (valid scaling) = {case1:,}, "
+            f"case 2 (both zero) = {case2:,}, "
+            f"case 3 (unallocated) = {case3:,}"
+        )
+        
+    # damage_adjustment_factor = (
+    #     annual_outputs["yld_dam"][component][crop_group] / old_total_damage
+    # )
+
+    # # Adjust the individual damage percentages proportionally.
+    # for damage_term in damage_terms:
+    #     if damage_term == "dam":
+    #         continue
+
+    #     variable = f"yld_{damage_term}"
+
+    #     annual_outputs[variable][component][crop_group] = (
+    #         annual_outputs[variable][component][crop_group] * damage_adjustment_factor
+    #     )
 
     return annual_outputs
 
