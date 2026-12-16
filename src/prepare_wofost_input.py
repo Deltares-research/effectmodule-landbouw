@@ -42,7 +42,7 @@ def main() -> None:
     """Prepare WOFOST yield inputs for the Effectmodule Landbouw."""
 
     startjaar = 2014
-    eindjaar = 2015 # 2025
+    eindjaar = 2015
 
     dry_matter_fractions_potato = 0.23
     dry_matter_fractions_beet = 0.245
@@ -121,7 +121,7 @@ def main() -> None:
     )
 
     annual_outputs = correct_grass_yield(
-        annual_outputs, stubble_yield=GRASS_STUBBLE_KG_HA, damage_terms=DAMAGE_TERMS
+        annual_outputs, stubble_yield=GRASS_STUBBLE_KG_HA, damage_terms=DAMAGE_TERMS, lgn=lgn_ext
     )
     annual_outputs = set_annual_maximum_yields(
         wofost_data, annual_outputs, startjaar, eindjaar
