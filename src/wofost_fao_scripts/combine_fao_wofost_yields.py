@@ -4,7 +4,7 @@ import imod
 import numpy as np
 import xarray as xr
 
-from input_processing.combined import (
+from wofost_fao_calculations.combined import (
     combine_drought_only_yields,
     combine_total_yields,
 )

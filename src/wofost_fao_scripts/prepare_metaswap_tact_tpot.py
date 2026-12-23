@@ -6,7 +6,7 @@ from pathlib import Path
 
 import xarray as xr
 
-from input_processing.metaswap import aggregate_decade_transpiration
+from wofost_fao_calculations.metaswap import aggregate_decade_transpiration
 from processing.spatial.regions import (
     create_region_grid,
 )

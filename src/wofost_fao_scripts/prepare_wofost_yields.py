@@ -4,7 +4,7 @@ import imod
 import numpy as np
 import xarray as xr
 
-from input_processing.wofost import (
+from wofost_fao_calculations.wofost import (
     DAMAGE_TERMS,
     EXTENDED_DAMAGE_TERMS,
     GRASS_STUBBLE_KG_HA,
