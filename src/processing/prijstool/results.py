@@ -62,7 +62,7 @@ def create_results_dataframe(
     ]
 
     merge_columns = [
-        "productie",
+        "basisproductie",
         "productiederving",
         "veranderingen producentensurplus",
         "verandering consumenten surplus",
