@@ -175,7 +175,6 @@ def select_annual_outputs(
 
 def correct_grass_yield(
     annual_outputs: dict,
-    lgn: xr.DataArray,
     stubble_yield: float = 700,
     damage_terms: list[str] = DAMAGE_TERMS,
 ) -> dict:
@@ -265,40 +264,6 @@ def correct_grass_yield(
         & (new_total_damage == 0)
     )
 
-    # New damage is positive, but original damage was zero
-    unallocated_damage = (
-        (old_total_damage == 0)
-        & (new_total_damage > 0)
-    )
-
-    # -----------------------------------------
-    # Count unallocated damage cells for LGN 1
-    # -----------------------------------------
-
-    # Align LGN to the WOFOST damage grid
-    lgn_grass = lgn.sel(
-        x=unallocated_damage.x,
-        y=unallocated_damage.y,
-    )
-
-    # Select grassland
-    grass_mask = lgn_grass == 1
-
-    # Count unallocated grassland cells per year
-    unallocated_grass = unallocated_damage & grass_mask
-
-    n_unallocated_grass = unallocated_grass.sum(
-        dim=("y", "x")
-    ).compute()
-
-    print("\n--- UNALLOCATED DAMAGE IN LGN 1 ---")
-
-    for time, count in zip(
-        n_unallocated_grass.time.values,
-        n_unallocated_grass.values,
-    ):
-        print(f"{time}: {int(count):,} cells")
-
     # Calculate the correction factor only where this is possible
     damage_adjustment_factor = xr.where(
         valid_scaling,
@@ -322,34 +287,6 @@ def correct_grass_yield(
         )
 
         annual_outputs[variable][component][crop_group] = corrected_damage
-
-    # Count case 3 cells per year
-    n_unallocated = unallocated_damage.sum(
-        dim=("y", "x")
-    ).compute()
-
-    print("\n--- UNALLOCATED GRASSLAND DAMAGE ---")
-
-    for time, count in zip(
-        n_unallocated.time.values,
-        n_unallocated.values,
-    ):
-        print(f"{time}: {int(count):,} cells")
-
-    # damage_adjustment_factor = (
-    #     annual_outputs["yld_dam"][component][crop_group] / old_total_damage
-    # )
-
-    # # Adjust the individual damage percentages proportionally.
-    # for damage_term in damage_terms:
-    #     if damage_term == "dam":
-    #         continue
-
-    #     variable = f"yld_{damage_term}"
-
-    #     annual_outputs[variable][component][crop_group] = (
-    #         annual_outputs[variable][component][crop_group] * damage_adjustment_factor
-    #     )
 
     return annual_outputs
 

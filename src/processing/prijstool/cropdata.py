@@ -282,15 +282,6 @@ def create_cropdata_xr(
     """
     cropdata = cropdata.copy()
 
-    print(
-        "Before mapping:",
-        cropdata.duplicated(
-            subset=["Crop", "Area", "Year"],
-            keep=False,
-        ).sum(),
-        "duplicate rows",
-    )
-
     crop_name_num = pd.Series(
         elasticity.columns,
         index=elasticity.loc["nummer"],
@@ -299,23 +290,6 @@ def create_cropdata_xr(
     # Preserve original crop numbers
     cropdata["Cropnum"] = cropdata["Crop"]
 
-    unmapped = cropdata[
-        ~cropdata["Cropnum"].isin(crop_name_num.index)
-    ]
-
-    print("\n--- UNMAPPED CROPS ---")
-
-    print("Rows excluded:", len(unmapped))
-
-    print("Crop numbers excluded:")
-    print(sorted(unmapped["Cropnum"].unique()))
-
-    print("Agricultural area excluded (ha):")
-    print(
-        unmapped.groupby("Cropnum")["areaal"]
-        .sum()
-    )
-
     # Keep only crops supported by the Prijstool
     cropdata = cropdata[
         cropdata["Cropnum"].isin(crop_name_num.index)
@@ -323,15 +297,6 @@ def create_cropdata_xr(
 
     # Map crop numbers to economic crop names
     cropdata["Crop"] = cropdata["Cropnum"].map(crop_name_num)
-
-    print(
-        "After filtering and mapping:",
-        cropdata.duplicated(
-            subset=["Crop", "Area", "Year"],
-            keep=False,
-        ).sum(),
-        "duplicate rows",
-    )
 
     # Verify that all remaining crops were mapped
     assert cropdata["Crop"].notna().all()

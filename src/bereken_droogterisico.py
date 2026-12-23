@@ -26,10 +26,10 @@ def get_hypothetical_median_year_data(cropdata: pd.DataFrame) -> pd.DataFrame:
 
         # Skip groups without valid actual yields
         if group["act_opbrengst"].notna().sum() == 0:
-            print(
-                f"Skipping Crop={crop}, Area={area}: "
-                "no valid actual yields"
-            )
+            # print(
+            #     f"Skipping Crop={crop}, Area={area}: "
+            #     "no valid actual yields"
+            # )
             continue
 
         # Calculate median actual yield

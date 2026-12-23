@@ -136,19 +136,15 @@ def apply_crop_splitting(
         keep=False,
     )
 
-    print("Duplicate rows after combining:", duplicates.sum())
-
     assert not duplicates.any()
 
     header = list(cropdata.columns)
-    # compare with: header = list(cropdata.columns.values)
 
     # Prepare crop splitting information
     split_df = split_df.reset_index()
     split_df = split_df.rename(columns={"Split_Crop": "Crop"}).astype(float)
 
     if split_df.empty:
-        print("No splitting!")
         return cropdata
 
     attributes = [
@@ -180,7 +176,5 @@ def apply_crop_splitting(
         subset=keys,
         keep=False,
     )
-
-    print("Duplicate rows after splitting:", duplicates.sum())
 
     return cropdata
