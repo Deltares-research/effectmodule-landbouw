@@ -223,6 +223,92 @@ def correct_grass_yield(
         0,
     )
 
+    # -----------------------------------------
+    # Compare original and corrected masking
+    # -----------------------------------------
+
+    # Apply the existing actual biomass correction
+    actual_corrected = harvestable_actual.where(
+        harvestable_actual > 0,
+        0,
+    )
+
+    # Original implementation
+    potential_original = harvestable_potential.where(
+        actual_corrected > 0,
+        0,
+    )
+
+    # Proposed implementation
+    potential_corrected = harvestable_potential.where(
+        harvestable_potential > 0,
+        0,
+    )
+
+    # Identify cells where the results differ
+    different_cells = (
+        potential_original != potential_corrected
+    )
+
+    # Count affected cells
+    n_different = different_cells.sum(
+        dim=("y", "x")
+    ).compute()
+
+    # Calculate the difference in potential harvestable biomass
+    difference = potential_corrected - potential_original
+
+    # Maximum absolute difference
+    max_difference = abs(difference).max(
+        dim=("y", "x")
+    ).compute()
+
+    print("\n--- HARVESTABLE POTENTIAL COMPARISON ---")
+
+    for time in n_different.time.values:
+
+        n = int(n_different.sel(time=time).item())
+
+        max_diff = float(
+            max_difference.sel(time=time).item()
+        )
+
+        print(
+            f"{time}: "
+            f"affected cells = {n:,}, "
+            f"maximum difference = {max_diff:.2f} kg/ha"
+        )
+
+    # -----------------------------------------
+    # Diagnose why masking differs
+    # -----------------------------------------
+
+    case_a = (
+        (actual_corrected == 0)
+        & (harvestable_potential > 0)
+    )
+
+    case_b = (
+        (actual_corrected > 0)
+        & (harvestable_potential < 0)
+    )
+
+    n_case_a = case_a.sum(dim=("y", "x")).compute()
+    n_case_b = case_b.sum(dim=("y", "x")).compute()
+
+    print("\n--- MASKING DIFFERENCE CASES ---")
+
+    for time in n_case_a.time.values:
+
+        a = int(n_case_a.sel(time=time).item())
+        b = int(n_case_b.sel(time=time).item())
+
+        print(
+            f"{time}: "
+            f"case A = {a:,}, "
+            f"case B = {b:,}"
+        )
+
     # Derive potential yield because it is not supplied directly
     # as a WOFOST yield output.
     potential_yield = annual_outputs["yld_act"][component][crop_group] / (

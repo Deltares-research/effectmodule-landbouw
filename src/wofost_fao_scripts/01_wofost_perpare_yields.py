@@ -101,137 +101,137 @@ def main() -> None:
         stubble_yield=GRASS_STUBBLE_KG_HA,
         damage_terms=DAMAGE_TERMS,
     )
-    annual_outputs = set_annual_maximum_yields(
-        wofost_data, annual_outputs, startjaar, eindjaar
-    )
-    annual_outputs = add_direct_and_wet_damage(annual_outputs)
+#     annual_outputs = set_annual_maximum_yields(
+#         wofost_data, annual_outputs, startjaar, eindjaar
+#     )
+#     annual_outputs = add_direct_and_wet_damage(annual_outputs)
 
-    damage_kg_ha = calculate_all_damage_kg_ha(
-        annual_outputs, damage_terms=EXTENDED_DAMAGE_TERMS
-    )
+#     damage_kg_ha = calculate_all_damage_kg_ha(
+#         annual_outputs, damage_terms=EXTENDED_DAMAGE_TERMS
+#     )
 
-    # long-term sums
-    summed_outputs = sum_outputs_over_time(
-        annual_outputs=annual_outputs,
-        damage_kg_ha=damage_kg_ha,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     # long-term sums
+#     summed_outputs = sum_outputs_over_time(
+#         annual_outputs=annual_outputs,
+#         damage_kg_ha=damage_kg_ha,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    combined_summed_outputs = combine_outputs_by_crop(
-        outputs=summed_outputs,
-        lgn=lgn_ext,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     combined_summed_outputs = combine_outputs_by_crop(
+#         outputs=summed_outputs,
+#         lgn=lgn_ext,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    combined_summed_outputs = convert_dry_matter_yields(
-        combined_outputs=combined_summed_outputs,
-        lgn=lgn_ext,
-        dry_matter_fractions=dry_matter_fractions,
-    )
+#     combined_summed_outputs = convert_dry_matter_yields(
+#         combined_outputs=combined_summed_outputs,
+#         lgn=lgn_ext,
+#         dry_matter_fractions=dry_matter_fractions,
+#     )
 
-    yearly_outputs = prepare_annual_outputs_by_year(
-        annual_outputs=annual_outputs,
-        damage_kg_ha=damage_kg_ha,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     yearly_outputs = prepare_annual_outputs_by_year(
+#         annual_outputs=annual_outputs,
+#         damage_kg_ha=damage_kg_ha,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    combined_yearly_outputs = combine_outputs_by_crop(
-        outputs=yearly_outputs,
-        lgn=lgn_ext,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     combined_yearly_outputs = combine_outputs_by_crop(
+#         outputs=yearly_outputs,
+#         lgn=lgn_ext,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    # Apply conversion
-    combined_yearly_outputs = convert_dry_matter_yields(
-        combined_outputs=combined_yearly_outputs,
-        lgn=lgn_ext,
-        dry_matter_fractions=dry_matter_fractions,
-    )
+#     # Apply conversion
+#     combined_yearly_outputs = convert_dry_matter_yields(
+#         combined_outputs=combined_yearly_outputs,
+#         lgn=lgn_ext,
+#         dry_matter_fractions=dry_matter_fractions,
+#     )
 
-    damage_fractions = calculate_damage_fractions(
-        combined_outputs=combined_summed_outputs,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     damage_fractions = calculate_damage_fractions(
+#         combined_outputs=combined_summed_outputs,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    damage_fractions_yearly = calculate_damage_fractions(
-        combined_outputs=combined_yearly_outputs,
-        damage_terms=EXTENDED_DAMAGE_TERMS,
-    )
+#     damage_fractions_yearly = calculate_damage_fractions(
+#         combined_outputs=combined_yearly_outputs,
+#         damage_terms=EXTENDED_DAMAGE_TERMS,
+#     )
 
-    number_of_years = eindjaar - startjaar + 1
+#     number_of_years = eindjaar - startjaar + 1
 
-    ## Referentieopbrengst (kg/ha)
-    imod.idf.write(
-        path_output
-        / "referentieopbrengst"
-        / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
-        (combined_summed_outputs["reference_yield"]["total"] / number_of_years),
-    )
+#     ## Referentieopbrengst (kg/ha)
+#     imod.idf.write(
+#         path_output
+#         / "referentieopbrengst"
+#         / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
+#         (combined_summed_outputs["reference_yield"]["total"] / number_of_years),
+#     )
 
-    write_annual_idfs(
-        data=combined_yearly_outputs["reference_yield"]["total"],
-        output_folder=path_output / "referentieopbrengst",
-        name="referentieopbrengst",
-        start_year=startjaar,
-        end_year=eindjaar,
-        unit="kgha",
-    )
+#     write_annual_idfs(
+#         data=combined_yearly_outputs["reference_yield"]["total"],
+#         output_folder=path_output / "referentieopbrengst",
+#         name="referentieopbrengst",
+#         start_year=startjaar,
+#         end_year=eindjaar,
+#         unit="kgha",
+#     )
 
-    ## Actuele opbrengst (kg/ha)
-    imod.idf.write(
-        path_output
-        / "actuele_opbrengst"
-        / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
-        (combined_summed_outputs["actual_yield"]["total"] / number_of_years),
-    )
+#     ## Actuele opbrengst (kg/ha)
+#     imod.idf.write(
+#         path_output
+#         / "actuele_opbrengst"
+#         / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
+#         (combined_summed_outputs["actual_yield"]["total"] / number_of_years),
+#     )
 
-    write_annual_idfs(
-        data=combined_yearly_outputs["actual_yield"]["total"],
-        output_folder=path_output / "actuele_opbrengst",
-        name="actuele_opbrengst",
-        start_year=startjaar,
-        end_year=eindjaar,
-        unit="kgha",
-    )
+#     write_annual_idfs(
+#         data=combined_yearly_outputs["actual_yield"]["total"],
+#         output_folder=path_output / "actuele_opbrengst",
+#         name="actuele_opbrengst",
+#         start_year=startjaar,
+#         end_year=eindjaar,
+#         unit="kgha",
+#     )
 
-    ## Schades (kg/ha)
-    for damage_term in EXTENDED_DAMAGE_TERMS:
-        imod.idf.write(
-            path_output
-            / damage_term
-            / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
-            (
-                combined_summed_outputs["damage_kg_ha"][damage_term]["total"]
-                / number_of_years
-            ),
-        )
+#     ## Schades (kg/ha)
+#     for damage_term in EXTENDED_DAMAGE_TERMS:
+#         imod.idf.write(
+#             path_output
+#             / damage_term
+#             / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
+#             (
+#                 combined_summed_outputs["damage_kg_ha"][damage_term]["total"]
+#                 / number_of_years
+#             ),
+#         )
 
-        write_annual_idfs(
-            data=combined_yearly_outputs["damage_kg_ha"][damage_term]["total"],
-            output_folder=path_output / damage_term,
-            name=damage_term,
-            start_year=startjaar,
-            end_year=eindjaar,
-            unit="kgha",
-        )
+#         write_annual_idfs(
+#             data=combined_yearly_outputs["damage_kg_ha"][damage_term]["total"],
+#             output_folder=path_output / damage_term,
+#             name=damage_term,
+#             start_year=startjaar,
+#             end_year=eindjaar,
+#             unit="kgha",
+#         )
 
-    ## Schadepercentages
-    for damage_term in EXTENDED_DAMAGE_TERMS:
-        imod.idf.write(
-            path_output
-            / damage_term
-            / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
-            damage_fractions[damage_term],
-        )
+#     ## Schadepercentages
+#     for damage_term in EXTENDED_DAMAGE_TERMS:
+#         imod.idf.write(
+#             path_output
+#             / damage_term
+#             / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
+#             damage_fractions[damage_term],
+#         )
 
-        write_annual_idfs(
-            data=damage_fractions_yearly[damage_term],
-            output_folder=path_output / damage_term,
-            name=damage_term,
-            start_year=startjaar,
-            end_year=eindjaar,
-            unit="perc",
-        )
+#         write_annual_idfs(
+#             data=damage_fractions_yearly[damage_term],
+#             output_folder=path_output / damage_term,
+#             name=damage_term,
+#             start_year=startjaar,
+#             end_year=eindjaar,
+#             unit="perc",
+#         )
 
 
 if __name__ == "__main__":
