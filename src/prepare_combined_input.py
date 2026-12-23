@@ -92,37 +92,6 @@ def main() -> None:
             wofost_folder / f"dam_dry/dam_dry_{year}_kgha.idf"
         )
 
-        # Select grassland
-        grassland_damage = wofost_drought_damage.where(lgn_ext == 1)
-
-        # Count valid cells
-        n_valid_grassland = (
-            grassland_damage.notnull()
-            .sum()
-            .compute()
-            .item()
-        )
-
-        print(
-            f"{year}: {n_valid_grassland:,} valid grassland dam_dry cells"
-        )
-
-        reference_grassland = wofost_reference_yield.where(lgn_ext == 1)
-
-        n_reference = (
-            reference_grassland.notnull()
-            .sum()
-            .compute()
-            .item()
-        )
-
-        print(
-            f"{year}: "
-            f"reference={n_reference:,}, "
-            f"dam_dry={n_valid_grassland:,}, "
-            f"difference={n_reference - n_valid_grassland:,}"
-        )
-
         # -------------------------
         # Load FAO data
         # -------------------------
@@ -145,32 +114,6 @@ def main() -> None:
             lgn=lgn_ext,
         )
 
-        # -----------------------------------------
-        # Diagnose WOFOST drought-only yield coverage
-        # -----------------------------------------
-
-        grass_mask = lgn_ext == 1
-
-        reference = wofost_reference_yield.where(grass_mask)
-        damage = wofost_drought_damage.where(grass_mask)
-
-        # Calculate drought-only actual yield directly
-        drought_actual = reference - damage
-
-        counts = {
-            "reference": reference.notnull().sum().compute().item(),
-            "damage": damage.notnull().sum().compute().item(),
-            "drought_actual": drought_actual.notnull().sum().compute().item(),
-            "reference_only": (
-                reference.notnull() & damage.isnull()
-            ).sum().compute().item(),
-        }
-
-        print(f"\n--- GRASSLAND DROUGHT COVERAGE {year} ---")
-
-        for name, count in counts.items():
-            print(f"{name}: {count:,}")
-
         # -------------------------
         # Combine drought-only yields
         # -------------------------
@@ -182,45 +125,6 @@ def main() -> None:
             fao_actual_yield=fao_actual_yield,
             lgn=lgn_ext,
         )
-
-        # -----------------------------------------
-        # Compare before and after combination
-        # -----------------------------------------
-
-        # Direct WOFOST drought-only calculation
-        before = (
-            wofost_reference_yield - wofost_drought_damage
-        ).where(lgn_ext == 1)
-
-        # Result after combining WOFOST and FAO
-        after = drought_yields["actual_yield"].where(lgn_ext == 1)
-
-        # Count valid cells
-        n_before = before.notnull().sum().compute().item()
-        n_after = after.notnull().sum().compute().item()
-
-        # Identify cells lost during combination
-        lost_cells = (
-            before.notnull()
-            & after.isnull()
-        )
-
-        n_lost = lost_cells.sum().compute().item()
-
-        # Identify cells gained during combination
-        gained_cells = (
-            before.isnull()
-            & after.notnull()
-        )
-
-        n_gained = gained_cells.sum().compute().item()
-
-        print(f"\n--- GRASSLAND COMBINATION CHECK {year} ---")
-
-        print(f"Before combination: {n_before:,}")
-        print(f"After combination:  {n_after:,}")
-        print(f"Lost cells:         {n_lost:,}")
-        print(f"Gained cells:       {n_gained:,}")
 
         potential_yields.append(total_yields["potential_yield"])
         actual_yields.append(total_yields["actual_yield"])
@@ -245,45 +149,9 @@ def main() -> None:
             drought_yields["actual_yield"],
         )
 
-        # # Read back the written drought-only IDF
-        # output_file = (
-        #     output_folder / f"actuele_opbrengst_droog_{year}_kgha.idf"
-        # )
-
-        # written_data = imod.idf.open(output_file).squeeze()
-
-        # # Select grassland
-        # written_grassland = written_data.where(lgn_ext == 1)
-
-        # n_written = (
-        #     written_grassland.notnull()
-        #     .sum()
-        #     .compute()
-        #     .item()
-        # )
-
-        # print(
-        #     f"{year}: Valid grassland cells after IDF writing: "
-        #     f"{n_written:,}"
-        # )
     # -------------------------
     # Calculate period averages
     # -------------------------
-
-    # potential_mean = xr.concat(
-    #     potential_yields,
-    #     dim="year",
-    # ).mean(dim="year", skipna=True)
-
-    # actual_mean = xr.concat(
-    #     actual_yields,
-    #     dim="year",
-    # ).mean(dim="year", skipna=True)
-
-    # drought_mean = xr.concat(
-    #     drought_yields_period,+
-    #     dim="year",
-    # ).mean(dim="year", skipna=True)
 
     potential_all_years = xr.concat(
         potential_yields,
@@ -293,7 +161,6 @@ def main() -> None:
         ),
     )
 
-
     actual_all_years = xr.concat(
         actual_yields,
         dim=xr.IndexVariable(
@@ -301,7 +168,6 @@ def main() -> None:
             range(start_year, end_year + 1),
         ),
     )
-
 
     drought_all_years = xr.concat(
         drought_yields_period,
@@ -332,10 +198,6 @@ def main() -> None:
     #     drought_mean,
     # )
 
-    # potential_mean.to_netcdf(output_folder / f"potentiele_opbrengst_{period}_kgha.nc")
-    # actual_mean.to_netcdf(output_folder / f"actuele_opbrengst_{period}_kgha.nc")
-    # drought_mean.to_netcdf(output_folder / f"actuele_opbrengst_droog_{period}_kgha.nc")
-
     potential_all_years.rename("potential_yield").to_netcdf(
         output_folder / f"potentiele_opbrengst_{period}_kgha.nc"
     )
@@ -348,31 +210,6 @@ def main() -> None:
 
     print(f"Period averages written as NetCDF for {period}")
 
-    # -----------------------------------------
-    # Verify newly generated NetCDF
-    # -----------------------------------------
-
-    nc_file = (
-        output_folder
-        / f"actuele_opbrengst_droog_{period}_kgha.nc"
-    )
-
-    with xr.open_dataset(nc_file) as ds:
-
-        drought_nc = ds["actual_yield"]
-
-        grassland_nc = drought_nc.where(lgn_ext == 1)
-
-        valid_cells = grassland_nc.notnull().sum(
-            dim=("y", "x")
-        ).compute()
-
-        print("\n--- NETCDF GRASSLAND COVERAGE ---")
-
-        for year in valid_cells.year.values:
-            count = valid_cells.sel(year=year).item()
-
-            print(f"{year}: {count:,} valid grassland cells")
 
 if __name__ == "__main__":
     main()

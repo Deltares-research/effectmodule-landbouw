@@ -42,7 +42,7 @@ def main() -> None:
     """Prepare WOFOST yield inputs for the Effectmodule Landbouw."""
 
     startjaar = 2014
-    eindjaar = 2015
+    eindjaar = 2025
 
     dry_matter_fractions_potato = 0.23
     dry_matter_fractions_beet = 0.245
@@ -56,7 +56,9 @@ def main() -> None:
         5: dry_matter_fractions_wheat,
     }
 
-    path_data = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/wofost/")
+    path_data = Path(
+        "p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/wofost/"
+    )
 
     path_lgn = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
@@ -76,27 +78,6 @@ def main() -> None:
 
     # Align LGN raster with WOFOST output grid
     reference_grid = annual_outputs["act"]["stems_leaves"]["other_crops"].isel(time=0)
-    
-    # for variable, components in annual_outputs.items():
-    #     for component, crop_groups in components.items():
-    #         for crop_group, data in crop_groups.items():
-
-    #             valid_cells = data.notnull().sum(
-    #                 dim=("y", "x")
-    #             ).compute()
-
-    #             print(f"\n{variable} - {component} - {crop_group}")
-
-    #             if "time" in valid_cells.dims:
-    #                 for time, count in zip(
-    #                     valid_cells.time.values,
-    #                     valid_cells.values,
-    #                 ):
-    #                     print(f"{time}: {int(count):,} valid cells")
-    #             else:
-    #                 print(
-    #                     f"{int(valid_cells.item()):,} valid cells"
-    #                 )
 
     xmin = reference_grid.x.min().item()
     xmax = reference_grid.x.max().item()
@@ -104,11 +85,6 @@ def main() -> None:
     ymax = reference_grid.y.max().item()
 
     lgn_ext = lgn.sel(x=slice(xmin, xmax)).sel(y=slice(ymax, ymin))
-    # lgn_ext = lgn.sel(
-    #     x=reference_grid.x,
-    #     y=reference_grid.y,
-    # )
-
 
     np.testing.assert_array_equal(
         lgn_ext.x.values,
@@ -121,26 +97,15 @@ def main() -> None:
     )
 
     annual_outputs = correct_grass_yield(
-        annual_outputs, stubble_yield=GRASS_STUBBLE_KG_HA, damage_terms=DAMAGE_TERMS, lgn=lgn_ext
+        annual_outputs,
+        stubble_yield=GRASS_STUBBLE_KG_HA,
+        damage_terms=DAMAGE_TERMS,
+        lgn=lgn_ext,
     )
     annual_outputs = set_annual_maximum_yields(
         wofost_data, annual_outputs, startjaar, eindjaar
     )
     annual_outputs = add_direct_and_wet_damage(annual_outputs)
-
-    # Grassland-only mask
-    grass_mask = lgn_ext == 1
-
-    # Corrected drought damage
-    dry_damage = annual_outputs["yld_dam_dry"]["storg_organs"]["grass"]
-
-    # Number of missing grassland drought-damage cells
-    missing_grass = (
-        dry_damage.isnull() & grass_mask
-    ).sum(dim=("y", "x")).compute()
-
-    print("\n--- MISSING GRASSLAND DROUGHT DAMAGE ---")
-    print(missing_grass)
 
     damage_kg_ha = calculate_all_damage_kg_ha(
         annual_outputs, damage_terms=EXTENDED_DAMAGE_TERMS
@@ -226,9 +191,7 @@ def main() -> None:
         {
             "reference": reference_valid.sum(dim=("y", "x")),
             "damage": damage_valid.sum(dim=("y", "x")),
-            "reference_only": (
-                reference_valid & ~damage_valid
-            ).sum(dim=("y", "x")),
+            "reference_only": (reference_valid & ~damage_valid).sum(dim=("y", "x")),
         }
     ).compute()
 
@@ -279,7 +242,9 @@ def main() -> None:
 
     ## Referentieopbrengst (kg/ha)
     imod.idf.write(
-        path_output / "referentieopbrengst" / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
+        path_output
+        / "referentieopbrengst"
+        / f"referentieopbrengst_{startjaar}_{eindjaar}_kgha.idf",
         (combined_summed_outputs["reference_yield"]["total"] / number_of_years),
     )
 
@@ -294,7 +259,9 @@ def main() -> None:
 
     ## Actuele opbrengst (kg/ha)
     imod.idf.write(
-        path_output / "actuele_opbrengst" / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
+        path_output
+        / "actuele_opbrengst"
+        / f"actuele_opbrengst_{startjaar}_{eindjaar}_kgha.idf",
         (combined_summed_outputs["actual_yield"]["total"] / number_of_years),
     )
 
@@ -453,7 +420,9 @@ def main() -> None:
     ## Schades (kg/ha)
     for damage_term in EXTENDED_DAMAGE_TERMS:
         imod.idf.write(
-            path_output / damage_term / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
+            path_output
+            / damage_term
+            / (f"{damage_term}_" f"{startjaar}_{eindjaar}_kgha.idf"),
             (
                 combined_summed_outputs["damage_kg_ha"][damage_term]["total"]
                 / number_of_years
@@ -472,7 +441,9 @@ def main() -> None:
     ## Schadepercentages
     for damage_term in EXTENDED_DAMAGE_TERMS:
         imod.idf.write(
-            path_output / damage_term / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
+            path_output
+            / damage_term
+            / (f"{damage_term}_" f"{startjaar}_{eindjaar}_perc.idf"),
             damage_fractions[damage_term],
         )
 
