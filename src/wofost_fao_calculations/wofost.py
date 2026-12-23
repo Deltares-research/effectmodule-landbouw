@@ -218,6 +218,8 @@ def correct_grass_yield(
         0,
     )
 
+    # Retain potential harvestable biomass only where
+    # actual harvestable biomass is positive.
     harvestable_potential = harvestable_potential.where(
         harvestable_actual > 0,
         0,

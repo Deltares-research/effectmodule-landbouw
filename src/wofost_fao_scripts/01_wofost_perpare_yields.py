@@ -49,7 +49,7 @@ def main() -> None:
     dry_matter_fractions_wheat = 0.85
 
     # Dry-matter fractions for WOFOST crops
-    # Replace with verified crop-specific values before production use.
+    # Replace with verified crop-specific values bef ore production use.
     dry_matter_fractions = {
         3: dry_matter_fractions_potato,
         4: dry_matter_fractions_beet,
