@@ -26,7 +26,7 @@ def main() -> None:
 
     path_data = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/"
+        "Landbouw/Data/02_preprocessed/LHM_4.3.3/fao/metaswap/"
     )
 
     path_output = Path(
