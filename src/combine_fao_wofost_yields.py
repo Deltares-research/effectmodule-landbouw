@@ -183,21 +183,6 @@ def main() -> None:
 
     period = f"{start_year}_{end_year}"
 
-    # imod.idf.write(
-    #     output_folder / f"potentiele_opbrengst_{period}_kgha.idf",
-    #     potential_mean,
-    # )
-
-    # imod.idf.write(
-    #     output_folder / f"actuele_opbrengst_{period}_kgha.idf",
-    #     actual_mean,
-    # )
-
-    # imod.idf.write(
-    #     output_folder / f"actuele_opbrengst_droog_{period}_kgha.idf",
-    #     drought_mean,
-    # )
-
     potential_all_years.rename("potential_yield").to_netcdf(
         output_folder / f"potentiele_opbrengst_{period}_kgha.nc"
     )
