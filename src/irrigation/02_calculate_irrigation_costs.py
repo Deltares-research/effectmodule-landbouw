@@ -89,6 +89,21 @@ def main() -> None:
 
         psgw = imod.rasterio.open(input_folder / f"bdgPsgw/bdgPsgw_{year}.asc")
 
+        # -----------------------------------------
+        # Align agricultural area to irrigation grid
+        # -----------------------------------------
+
+        area_aligned = area_ha.sel(
+            x=pssw.x,
+            y=pssw.y,
+        )
+
+        # Verify exact alignment
+        assert area_aligned.x.equals(pssw.x)
+        assert area_aligned.y.equals(pssw.y)
+
+        assert area_aligned.shape == pssw.shape
+
         # Verify matching grids
         pssw, psgw, area_aligned = xr.align(
             pssw,
@@ -96,6 +111,15 @@ def main() -> None:
             area_aligned,
             join="exact",
         )
+
+        print("\n--- ALIGNED GRID CHECK ---")
+
+        print("Pssw shape:", pssw.shape)
+        print("Psgw shape:", psgw.shape)
+        print("Area shape:", area_aligned.shape)
+
+        print("X coordinates equal:", area_aligned.x.equals(pssw.x))
+        print("Y coordinates equal:", area_aligned.y.equals(pssw.y))
 
         # Calculate total annual irrigation (mm)
         irrigation_mm = pssw + psgw
