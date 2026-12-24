@@ -26,8 +26,8 @@ def main() -> None:
     end_year = 2025
 
     # Cost coefficients (EUR/mm/ha)
-    F_arbeidskosten = 0.50
-    F_energiekosten = 1.56
+    F_arbeidskosten = 0.63
+    F_energiekosten = 1.96
 
     data_root = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data")
 
