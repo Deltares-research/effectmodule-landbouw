@@ -225,91 +225,91 @@ def correct_grass_yield(
         0,
     )
 
-    # -----------------------------------------
-    # Compare original and corrected masking
-    # -----------------------------------------
+    # # -----------------------------------------
+    # # Compare original and corrected masking - harvestable potential diagnostics
+    # # -----------------------------------------
 
-    # Apply the existing actual biomass correction
-    actual_corrected = harvestable_actual.where(
-        harvestable_actual > 0,
-        0,
-    )
+    # # Apply the existing actual biomass correction
+    # actual_corrected = harvestable_actual.where(
+    #     harvestable_actual > 0,
+    #     0,
+    # )
 
-    # Original implementation
-    potential_original = harvestable_potential.where(
-        actual_corrected > 0,
-        0,
-    )
+    # # Original implementation
+    # potential_original = harvestable_potential.where(
+    #     actual_corrected > 0,
+    #     0,
+    # )
 
-    # Proposed implementation
-    potential_corrected = harvestable_potential.where(
-        harvestable_potential > 0,
-        0,
-    )
+    # # Proposed implementation
+    # potential_corrected = harvestable_potential.where(
+    #     harvestable_potential > 0,
+    #     0,
+    # )
 
-    # Identify cells where the results differ
-    different_cells = (
-        potential_original != potential_corrected
-    )
+    # # Identify cells where the results differ
+    # different_cells = (
+    #     potential_original != potential_corrected
+    # )
 
-    # Count affected cells
-    n_different = different_cells.sum(
-        dim=("y", "x")
-    ).compute()
+    # # Count affected cells
+    # n_different = different_cells.sum(
+    #     dim=("y", "x")
+    # ).compute()
 
-    # Calculate the difference in potential harvestable biomass
-    difference = potential_corrected - potential_original
+    # # Calculate the difference in potential harvestable biomass
+    # difference = potential_corrected - potential_original
 
-    # Maximum absolute difference
-    max_difference = abs(difference).max(
-        dim=("y", "x")
-    ).compute()
+    # # Maximum absolute difference
+    # max_difference = abs(difference).max(
+    #     dim=("y", "x")
+    # ).compute()
 
-    print("\n--- HARVESTABLE POTENTIAL COMPARISON ---")
+    # print("\n--- HARVESTABLE POTENTIAL COMPARISON ---")
 
-    for time in n_different.time.values:
+    # for time in n_different.time.values:
 
-        n = int(n_different.sel(time=time).item())
+    #     n = int(n_different.sel(time=time).item())
 
-        max_diff = float(
-            max_difference.sel(time=time).item()
-        )
+    #     max_diff = float(
+    #         max_difference.sel(time=time).item()
+    #     )
 
-        print(
-            f"{time}: "
-            f"affected cells = {n:,}, "
-            f"maximum difference = {max_diff:.2f} kg/ha"
-        )
+    #     print(
+    #         f"{time}: "
+    #         f"affected cells = {n:,}, "
+    #         f"maximum difference = {max_diff:.2f} kg/ha"
+    #     )
 
-    # -----------------------------------------
-    # Diagnose why masking differs
-    # -----------------------------------------
+    # # -----------------------------------------
+    # # Diagnose why masking differs
+    # # -----------------------------------------
 
-    case_a = (
-        (actual_corrected == 0)
-        & (harvestable_potential > 0)
-    )
+    # case_a = (
+    #     (actual_corrected == 0)
+    #     & (harvestable_potential > 0)
+    # )
 
-    case_b = (
-        (actual_corrected > 0)
-        & (harvestable_potential < 0)
-    )
+    # case_b = (
+    #     (actual_corrected > 0)
+    #     & (harvestable_potential < 0)
+    # )
 
-    n_case_a = case_a.sum(dim=("y", "x")).compute()
-    n_case_b = case_b.sum(dim=("y", "x")).compute()
+    # n_case_a = case_a.sum(dim=("y", "x")).compute()
+    # n_case_b = case_b.sum(dim=("y", "x")).compute()
 
-    print("\n--- MASKING DIFFERENCE CASES ---")
+    # print("\n--- MASKING DIFFERENCE CASES ---")
 
-    for time in n_case_a.time.values:
+    # for time in n_case_a.time.values:
 
-        a = int(n_case_a.sel(time=time).item())
-        b = int(n_case_b.sel(time=time).item())
+    #     a = int(n_case_a.sel(time=time).item())
+    #     b = int(n_case_b.sel(time=time).item())
 
-        print(
-            f"{time}: "
-            f"case A = {a:,}, "
-            f"case B = {b:,}"
-        )
+    #     print(
+    #         f"{time}: "
+    #         f"case A = {a:,}, "
+    #         f"case B = {b:,}"
+    #     )
 
     # Derive potential yield because it is not supplied directly
     # as a WOFOST yield output.
@@ -341,16 +341,11 @@ def correct_grass_yield(
 
     # Situations where the original damage is positive
     valid_scaling = (
-        (old_total_damage > 0)
-        & old_total_damage.notnull()
-        & new_total_damage.notnull()
+        (old_total_damage > 0) & old_total_damage.notnull() & new_total_damage.notnull()
     )
 
     # Both total damage values are zero
-    both_zero = (
-        (old_total_damage == 0)
-        & (new_total_damage == 0)
-    )
+    both_zero = (old_total_damage == 0) & (new_total_damage == 0)
 
     # Calculate the correction factor only where this is possible
     damage_adjustment_factor = xr.where(
@@ -888,9 +883,7 @@ def convert_dry_matter_yields(
     # Validate conversion factors
     for crop, fraction in dry_matter_fractions.items():
         if not 0 < fraction <= 1:
-            raise ValueError(
-                f"Invalid dry-matter fraction for LGN {crop}: {fraction}"
-            )
+            raise ValueError(f"Invalid dry-matter fraction for LGN {crop}: {fraction}")
 
     # Construct a spatial conversion-factor raster
     conversion_factor = xr.ones_like(lgn, dtype=float)
@@ -904,15 +897,12 @@ def convert_dry_matter_yields(
 
     # Convert reference and actual yields
     for variable in ["reference_yield", "actual_yield"]:
-        converted[variable]["total"] = (
-            converted[variable]["total"] * conversion_factor
-        )
+        converted[variable]["total"] = converted[variable]["total"] * conversion_factor
 
     # Convert absolute damage quantities
     for damage_term in converted["damage_kg_ha"]:
         converted["damage_kg_ha"][damage_term]["total"] = (
-            converted["damage_kg_ha"][damage_term]["total"]
-            * conversion_factor
+            converted["damage_kg_ha"][damage_term]["total"] * conversion_factor
         )
 
     return converted
