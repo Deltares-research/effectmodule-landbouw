@@ -31,10 +31,10 @@ def main() -> None:
 
     data_root = Path("p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data")
 
-    input_folder = data_root / "01_raw/LHM_4.3.3/metaswap/irrigation"
+    input_folder = data_root / "02_preprocessed/LHM_4.3.3/metaswap/irrigation"
 
-    output_folder_irrigation = data_root / "03_processed/LHM_4.3.3/metaswap/irrigation"
-    output_folder_costs = data_root / "03_processed/LHM_4.3.3/metaswap/irrigation"
+    output_folder_irrigation = data_root / "03_processed/LHM_4.3.3/irrigation"
+    output_folder_costs = data_root / "04_model_input/LHM_4.3.3/irrigation"
 
     area_file = data_root / "04_model_input/LHM_4.3.3/spatial/uopp/UOPP.asc"
 
@@ -52,6 +52,27 @@ def main() -> None:
 
     # Convert area to hectares
     area_ha = F_areaal / 10000
+
+    # -----------------------------------------
+    # Align agricultural area to irrigation grid
+    # -----------------------------------------
+
+    # Use the first year's irrigation raster as reference
+    reference_grid = imod.rasterio.open(
+        input_folder / f"bdgPssw/bdgPssw_{start_year}.asc"
+    )
+
+    # Crop agricultural area to irrigation grid
+    area_aligned = area_ha.sel(
+        x=reference_grid.x,
+        y=reference_grid.y,
+    )
+
+    # Verify exact alignment
+    assert area_aligned.x.equals(reference_grid.x)
+    assert area_aligned.y.equals(reference_grid.y)
+
+    assert area_aligned.shape == reference_grid.shape
 
     # Collect annual results for the period NetCDF
     irrigation_period = []
@@ -72,7 +93,7 @@ def main() -> None:
         pssw, psgw, area_aligned = xr.align(
             pssw,
             psgw,
-            area_ha,
+            area_aligned,
             join="exact",
         )
 
