@@ -41,7 +41,7 @@ if __name__ == "__main__":
         f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/01_raw/LHM_4.3.3/metaswap/fao/{var}/"
     )
     folder_output = Path(
-        f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/fao/metaswap/{var}/"
+        f"p:/doorontwikkeling-dpzw-effectmodule/Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/{var}/"
     )
 
     hoofdregio_path = Path(

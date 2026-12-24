@@ -26,7 +26,7 @@ def main() -> None:
 
     path_data = Path(
         "p:/doorontwikkeling-dpzw-effectmodule/"
-        "Landbouw/Data/02_preprocessed/LHM_4.3.3/fao/metaswap/"
+        "Landbouw/Data/02_preprocessed/LHM_4.3.3/metaswap/fao/"
     )
 
     path_output = Path(
@@ -35,11 +35,13 @@ def main() -> None:
     )
 
     tpot_files = [
-        path_data / f"msw_Tpot/msw_Tpot_{year}.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tpot/msw_Tpot_{year}.asc"
+        for year in range(startjaar, eindjaar + 1)
     ]
 
     tact_files = [
-        path_data / f"msw_Tact/msw_Tact_{year}.asc" for year in range(startjaar, eindjaar + 1)
+        path_data / f"msw_Tact/msw_Tact_{year}.asc"
+        for year in range(startjaar, eindjaar + 1)
     ]
 
     # Load land use
