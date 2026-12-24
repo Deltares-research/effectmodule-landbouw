@@ -4,7 +4,7 @@ import xarray as xr
 def calculate_variable_irrigation_costs(
     arbeidskosten_sce: xr.DataArray,
     energiekosten_sce: xr.DataArray,
-    perc_prijspeil_beregening: float,
+    # perc_prijspeil_beregening: float,
 ) -> xr.DataArray:
     """
     Calculate variable irrigation costs above the median cost level.
@@ -19,8 +19,8 @@ def calculate_variable_irrigation_costs(
         Scenario labour costs.
     energiekosten_sce : xr.DataArray
         Scenario energy costs.
-    perc_prijspeil_beregening : float
-        Percentage adjustment applied to the irrigation cost price level.
+    # perc_prijspeil_beregening : float
+    #     Percentage adjustment applied to the irrigation cost price level.
 
     Returns
     -------
@@ -28,8 +28,8 @@ def calculate_variable_irrigation_costs(
         Variable irrigation costs above the median cost level.
     """
     variable_irrigation_costs = (
-        (1 + (perc_prijspeil_beregening / 100))
-        * 2
+        # (1 + (perc_prijspeil_beregening / 100)) *
+        2
         * (arbeidskosten_sce + energiekosten_sce)
     )
 

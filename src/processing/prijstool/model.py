@@ -47,7 +47,7 @@ class Prijstool:
         optConstElas=False,
         multpotyield=1.0,
         multredyield=1.0,
-        perc_prijspeil_beregening=19.4,  # 3.7#19.4   # De prijzen staan nu in prijspeil 2019. We kunnen het updaten naar prijspeil 2023 door 19.4% erbij op te tellen.
+        # perc_prijspeil_beregening=19.4,  # 3.7#19.4   # De prijzen staan nu in prijspeil 2019. We kunnen het updaten naar prijspeil 2023 door 19.4% erbij op te tellen.
     ):
 
         self.optFixedPrice = optFixedPrice
@@ -57,7 +57,7 @@ class Prijstool:
         self.params = params
         self.multpotyield = multpotyield
         self.multredyield = multredyield
-        self.perc_prijspeil_beregening = perc_prijspeil_beregening
+        # self.perc_prijspeil_beregening = perc_prijspeil_beregening
 
         self.cropdata_split_sce = create_cropdata_xr(
             cropdata_split_sce, crop_prices, prijstool_elasticity
@@ -245,7 +245,7 @@ class Prijstool:
         variable_irrigation_costs_def = calculate_variable_irrigation_costs(
             arbeidskosten_sce=arbeidskosten_sce,
             energiekosten_sce=energiekosten_sce,
-            perc_prijspeil_beregening=self.perc_prijspeil_beregening,
+            # perc_prijspeil_beregening=self.perc_prijspeil_beregening,
         )
 
         (
